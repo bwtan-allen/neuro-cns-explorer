@@ -14,7 +14,7 @@ from .profiles import (
 )
 from .storage import write_json
 from .taxonomy import TAG_METHOD_VERSION, retag_paper
-from .unified_recount import METHOD_VERSION, has_full_given_name
+from .unified_recount import METHOD_VERSION, has_full_given_name, names_accepted, run_is_current
 
 
 PREFIXES = ("cns", "noncns", "fieldtier", "elife")
@@ -170,7 +170,7 @@ def with_evidence(record, profile, result, years):
     Deciding again here would apply today's profile and rules to a search that never looked for today's candidates.
     """
     row = copy.deepcopy(record)
-    if record.get("identity_warning", "").startswith("No usable full given-name alias or sourced ORCID"):
+    if record.get("identity_warning", "").startswith(("No usable full given-name alias", "The profile's names changed")):
         row.pop("identity_warning", None)
     covered = {year for year in years if result["start_year"] <= year <= result["end_year"]}
     decisions = [{**retag_paper(paper), "match": paper["reason"], "given_name_warning": ""} for paper in result["papers"]]
@@ -198,8 +198,7 @@ def with_evidence(record, profile, result, years):
     row["count_query"] = result["query"]
     row["count_policy"] = result["count_policy"]
     row["count_coverage"] = {"start_year": result["start_year"], "end_year": result["end_year"]}
-    row["evidence_needs_refresh"] = (result["profile_fingerprint"] != matching_fingerprint(profile)
-                                     or result.get("shared_evidence_changed", False))
+    row["evidence_needs_refresh"] = not run_is_current(result, profile)
     row["publication_model"] = "unified-papers"
     row["yearly_coverage_explicit"] = True
     return window_record(row, years)
@@ -219,12 +218,17 @@ def build_snapshot(source, registry, store=None, start_year=None, end_year=None)
         row = profile_record(record, profile)
         usable_identity = (any(has_full_given_name(alias["given"]) for alias in profile["aliases"])
                            or profile["orcid"]["status"] == "source-backed")
-        # A run saved before the identity was withdrawn describes someone the profile no longer establishes.
-        result = store.result(profile["id"]) if store is not None and usable_identity else None
-        if result is None and record.get("publication_model") == "unified-papers" and (
-                matching_fingerprint(record["profile"]) != matching_fingerprint(profile)):
-            row["evidence_needs_refresh"] = True
-        if not usable_identity:
+        result = store.result(profile["id"]) if store is not None else None
+        published = record.get("profile") if record.get("publication_model") == "unified-papers" else None
+        if result is None and record.get("publication_model") == "unified-papers":
+            row["evidence_needs_refresh"] = not published or matching_fingerprint(published) != matching_fingerprint(profile)
+        counted = ([paper for paper in result["papers"] if paper["decision"] == "included"] if result is not None
+                   else record.get("publications", []) if published else [])
+        # Papers counted under a name that the profile has since dropped may belong to someone else, so the counts
+        # stay unknown until the person is counted under the corrected name.
+        renamed = not names_accepted(profile, counted)
+        if renamed or not usable_identity:
+            result = None
             if "legacy_counts" not in row:
                 row["legacy_counts"] = {
                     key: copy.deepcopy(value) for key, value in record.items()
@@ -242,7 +246,10 @@ def build_snapshot(source, registry, store=None, start_year=None, end_year=None)
             row["count_source"] = "unresolved identity; legacy aggregates archived"
             row["publication_model"] = "unresolved-identity"
             row["yearly_coverage_explicit"] = True
-            row["identity_warning"] = "No usable full given-name alias or sourced ORCID; legacy counts are archived, not treated as established matches."
+            row["identity_warning"] = (
+                "The profile's names changed after these papers were counted; counts are unavailable until this person is counted again."
+                if renamed and usable_identity else
+                "No usable full given-name alias or sourced ORCID; legacy counts are archived, not treated as established matches.")
         records.append(with_evidence(row, profile, result, years) if result is not None else window_record(row, years))
     snapshot = {
         **source, "years": years, "records": records, "schema_version": 4, "tag_method_version": TAG_METHOD_VERSION,
@@ -284,45 +291,41 @@ def counted_pmids(snapshot, years):
     }
 
 
-def check_retention(previous, current):
+def check_retention(previous, current, accepted=()):
     """Refuse to publish when previously counted papers vanish on a scale that corrections do not explain.
 
     Totals cannot show this: gains elsewhere hide one person's collapse, and losing every paper of everyone with
     a handful of papers barely moves the sum. So compare the counted PMIDs person by person over shared years.
-    Losses after a deliberate profile edit are expected; they are reported, not blocked.
+    Accepted researcher IDs are reviewed corrections; their losses are printed and everyone else stays protected.
     """
     years = set(previous["years"]) & set(current["years"])
     before, after = counted_pmids(previous, years), counted_pmids(current, years)
     names = {record.get("researcher_id"): record["name"] for record in previous["records"]}
-    inputs_before, inputs_after = (
-        {record["researcher_id"]: matching_fingerprint(record["profile"]) for record in snapshot["records"] if record.get("profile")}
-        for snapshot in (previous, current))
     lost = {key: pmids - after.get(key, set()) for key, pmids in before.items()}
-    edited = {key for key in before if key in inputs_after and inputs_before.get(key) != inputs_after[key]}
     print(f"Counted papers versus the previous snapshot over {len(years)} shared years: "
           f"{sum(len(pmids - before.get(key, set())) for key, pmids in after.items())} gained, "
           f"{sum(map(len, lost.values()))} lost.")
-    for key in sorted(edited, key=names.get):
-        if lost[key]:
-            print(f"  {names[key]}: {len(lost[key])} lost after a profile edit (reported, not blocked).")
-    checked = {key: pmids for key, pmids in before.items() if key not in edited}
+    for key in accepted:
+        print(f"  Accepted after review: {names.get(key, key)}, {len(lost.get(key, ()))} lost.")
+    checked = {key: pmids for key, pmids in before.items() if key not in accepted}
     lost_total = sum(len(lost[key]) for key in checked)
     problems = []
     if lost_total > 0.05 * sum(map(len, checked.values())):
         problems.append(f"{lost_total} previously counted papers are gone")
-    collapsed = [names[key] for key, pmids in checked.items() if len(pmids) >= 5 and 2 * len(lost[key]) > len(pmids)]
+    collapsed = [f"{names[key]} ({key})" for key, pmids in checked.items() if len(pmids) >= 5 and 2 * len(lost[key]) > len(pmids)]
     if collapsed:
         problems.append(f"more than half of the papers are gone for {', '.join(collapsed[:10])}")
-    emptied = [names[key] for key, pmids in checked.items() if pmids and not after.get(key)]
+    emptied = [f"{names[key]} ({key})" for key, pmids in checked.items() if pmids and not after.get(key)]
     if len(emptied) > 0.01 * len(before):
         problems.append(f"{len(emptied)} researchers fell to zero, including {', '.join(emptied[:10])}")
     if sum(map(len, before.values())) >= 20 * len(years):
         for year in sorted(set(current["years"]) - set(previous["years"])):
-            if not any(counted_pmids(current, {year}).values()):
+            searched = sum((record.get("cns_by_year") or {}).get(str(year)) is not None for record in current["records"])
+            if 2 * searched > len(before) and not any(counted_pmids(current, {year}).values()):
                 problems.append(f"nobody has a counted paper in the added year {year}")
     if problems:
-        raise ValueError(f"Refusing to publish: {'; '.join(problems)}. Check the PubMed searches, or rerun with "
-                         "--accept-losses if a reviewed correction explains this.")
+        raise ValueError(f"Refusing to publish: {'; '.join(problems)}. Check the PubMed searches. For a reviewed "
+                         "correction to one person, rerun with --accept-losses-for and that researcher ID.")
 
 
 def main(argv=None):
@@ -333,8 +336,10 @@ def main(argv=None):
     parser.add_argument("--database", type=Path, default=DEFAULT_DATABASE)
     parser.add_argument("--start-year", type=int)
     parser.add_argument("--end-year", type=int)
+    parser.add_argument("--accept-losses-for", action="append", default=[], metavar="ID",
+                        help="Researcher ID whose lost papers were reviewed; everyone else stays protected.")
     parser.add_argument("--accept-losses", action="store_true",
-                        help="Publish even though many previously counted papers are gone; use only after review.")
+                        help="Skip the check for everyone; only for a reviewed change to the counting method.")
     args = parser.parse_args(argv)
     with args.input.open(encoding="utf-8") as handle:
         source = json.load(handle)
@@ -350,7 +355,7 @@ def main(argv=None):
         if args.output.exists() and args.output.resolve() != args.input.resolve():
             with args.output.open(encoding="utf-8") as handle:
                 previous = json.load(handle)
-        check_retention(previous, snapshot)
+        check_retention(previous, snapshot, args.accept_losses_for)
     write_json(args.output, snapshot)
     print(f"Published {len(snapshot['records'])} registry-linked records; coverage: {snapshot['coverage']}")
 

@@ -97,6 +97,11 @@ class EvidenceStore:
                 self.connection.execute("INSERT INTO researcher_publications VALUES (?, ?, ?, ?)",
                                         (researcher_id, paper["pmid"], paper["decision"], paper["reason"]))
 
+    def outdated_runs(self):
+        """Researchers whose saved decisions predate a correction to one of their articles."""
+        rows = self.connection.execute("SELECT researcher_id, metadata FROM researcher_runs ORDER BY researcher_id").fetchall()
+        return [row["researcher_id"] for row in rows if json.loads(row["metadata"]).get("shared_evidence_changed")]
+
     def _flag_other_runs(self, researcher_id, evidence):
         """Articles are shared, so a correction found here can outdate a decision saved for someone else."""
         saved = self.connection.execute("SELECT evidence FROM publications WHERE pmid = ?", (evidence["pmid"],)).fetchone()

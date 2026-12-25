@@ -721,12 +721,12 @@ class AppTests(unittest.TestCase):
         self.assertEqual(self.app.selectbox(key="researcher_id").options, [
             *(f"Same Name — Same Institute · {twin['researcher_id']}" for twin in twins), "Unique Name — Other Institute"])
 
-    def test_a_snapshot_without_recall_evidence_does_not_claim_zero_undercounts(self):
+    def test_a_snapshot_without_recall_evidence_does_not_claim_that_no_count_needs_checking(self):
         self.replace_snapshot(ui_snapshot(ui_record(1), ui_record(2)))
-        self.assertEqual(self.metric("Possible undercounts"), "n/a")
-        self.assertEqual(set(self.download("Download filtered CSV")["Recall_note"]), {"Not assessed"})
+        self.assertEqual(self.metric("Counts to check"), "n/a")
+        self.assertEqual(set(self.download("Download filtered CSV")["Count_check"]), {"Not assessed"})
         self.app.radio(key="view").set_value("Data quality").run()
-        self.assertFalse(self.app.dataframe[0].value["Review area"].str.startswith("Possible undercount").any())
+        self.assertFalse(self.app.dataframe[0].value["Review area"].str.startswith("Count to check").any())
 
     def test_counts_from_an_earlier_method_are_announced(self):
         earlier = ui_record(1)
@@ -738,9 +738,17 @@ class AppTests(unittest.TestCase):
         self.replace_snapshot(snapshot())
         self.assertTrue(any("contains no researcher records" in item.value for item in self.app.info))
 
-    def test_possible_undercounts_are_labeled_filterable_and_explained(self):
+    def test_filters_that_leave_nobody_do_not_break_the_filters_after_them(self):
+        self.replace_snapshot(ui_snapshot(*discovery_records()))
+        self.app.sidebar.multiselect(key="model_organisms").set_value(["Drosophila"])
+        self.app.sidebar.multiselect(key="topics").set_value(["Sensory systems"])
+        self.app.sidebar.multiselect(key="methods").set_value(["Optogenetics"]).run()
+        self.assertFalse(self.app.exception)
+        self.assertEqual(self.metric("Researchers"), "0")
+
+    def test_counts_to_check_are_labeled_filterable_and_explained(self):
         doubtful, complete = ui_record(1), ui_record(2, papers=[ui_paper(201, 2020)])
-        both = "Possible missing institution; No matched papers"
+        both = "Unconfirmed same-name papers; No matched papers"
         for person, elsewhere in ((doubtful, 4), (complete, 0)):
             person["recall_evidence"] = {
                 "included": len(person["publications"]), "unrecorded_institution_papers": elsewhere,
@@ -749,19 +757,23 @@ class AppTests(unittest.TestCase):
                 "name_searches": [{"query": "fixture name query", "matches": elsewhere, "limit": 40, "used": True}],
             }
         self.replace_snapshot(ui_snapshot(doubtful, complete))
-        self.assertEqual(self.metric("Possible undercounts"), "1")
+        self.assertEqual(self.metric("Counts to check"), "1")
         exported = self.download("Download filtered CSV").set_index("Researcher_ID")
-        self.assertEqual(exported.loc[doubtful["researcher_id"], "Recall_note"], both)
-        self.assertTrue(pd.isna(exported.loc[complete["researcher_id"], "Recall_note"]))
+        self.assertEqual(exported.loc[doubtful["researcher_id"], "Count_check"], both)
+        self.assertTrue(pd.isna(exported.loc[complete["researcher_id"], "Count_check"]))
         self.app.radio(key="view").set_value("Data quality").run()
         gaps = self.app.dataframe[0].value.set_index("Review area")["Researchers"]
-        self.assertEqual([gaps[f"Possible undercount: {note}"] for note in ("possible missing institution", "no matched papers")], [1, 1])
+        self.assertEqual([gaps[f"Count to check: {check}"] for check in ("unconfirmed same-name papers", "no matched papers")], [1, 1])
         self.app.radio(key="view").set_value("Table").run()
-        self.app.sidebar.multiselect(key="recall_notes").set_value(["No matched papers"]).run()
+        self.app.sidebar.multiselect(key="count_checks").set_value(["No matched papers"]).run()
         self.assertEqual(self.app.dataframe[0].value["Name"].tolist(), ["Researcher 1"])
         self.app.radio(key="view").set_value("Researcher detail").run()
         self.assertFalse(self.app.exception)
-        self.assertTrue(any("may be too low" in item.value and "Former Institute" in item.value for item in self.app.warning))
+        self.assertTrue(any("may belong to another researcher" in item.value and "Former Institute" in item.value
+                            for item in self.app.warning))
+        self.app.sidebar.text_input(key="search").set_value("matches nobody").run()
+        self.assertFalse(self.app.exception)
+        self.assertEqual(self.metric("Researchers"), "0")
 
     def test_a_paper_counted_for_two_people_is_a_conflict_in_the_main_table(self):
         shared = ui_paper(501, 2020)

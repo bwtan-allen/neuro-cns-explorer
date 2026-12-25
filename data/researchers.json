@@ -61060,6 +61060,28 @@
      "start_year": null,
      "end_year": null,
      "current": null
+    },
+    {
+     "value": "Yale University",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://orcid.org/0000-0001-8871-0055",
+       "accessed": "2026-12-24",
+       "supports": "Lists Yale University employment to the present."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/40790269/",
+       "accessed": "2026-12-24",
+       "supports": "Lists Junjie U Guo, Department of Neuroscience, Yale University School of Medicine, as last author.",
+       "pmid": "40790269"
+      }
+     ],
+     "note": "",
+     "institution": "Yale University",
+     "start_year": null,
+     "end_year": null,
+     "current": true
     }
    ],
    "career": {
@@ -62930,6 +62952,28 @@
      "start_year": null,
      "end_year": null,
      "current": null
+    },
+    {
+     "value": "Boston University",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://www.bu.edu/psych/profile/mark-howe/",
+       "accessed": "2026-12-24",
+       "supports": "The faculty profile lists Mark Howe as director of the Howe Lab, which studies the basal ganglia."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/39554032/",
+       "accessed": "2026-12-24",
+       "supports": "Lists Mark Howe, Department of Psychological & Brain Sciences, Boston University, as last author.",
+       "pmid": "39554032"
+      }
+     ],
+     "note": "",
+     "institution": "Boston University",
+     "start_year": null,
+     "end_year": null,
+     "current": true
     }
    ],
    "career": {
@@ -63784,6 +63828,28 @@
      "start_year": null,
      "end_year": null,
      "current": null
+    },
+    {
+     "value": "Columbia University",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://orcid.org/0000-0002-1821-6809",
+       "accessed": "2026-12-24",
+       "supports": "Lists employment as assistant professor at Columbia University to the present."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/40909737/",
+       "accessed": "2026-12-24",
+       "supports": "Lists Laura B Duvall, Department of Biological Sciences, Columbia University, as last author.",
+       "pmid": "40909737"
+      }
+     ],
+     "note": "",
+     "institution": "Columbia University",
+     "start_year": null,
+     "end_year": null,
+     "current": true
     }
    ],
    "career": {
@@ -64286,6 +64352,28 @@
      "start_year": null,
      "end_year": null,
      "current": null
+    },
+    {
+     "value": "Yale University",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://medicine.yale.edu/profile/liang-liang/",
+       "accessed": "2026-12-24",
+       "supports": "The faculty profile says Liang Liang joined Yale as an assistant professor in 2020 and lists the retina-to-thalamus paper cited in this profile."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/40812301/",
+       "accessed": "2026-12-24",
+       "supports": "Lists Liang Liang, Department of Neuroscience, Yale University School of Medicine, as last author.",
+       "pmid": "40812301"
+      }
+     ],
+     "note": "",
+     "institution": "Yale University",
+     "start_year": 2020,
+     "end_year": null,
+     "current": true
     }
    ],
    "career": {
@@ -64459,6 +64547,28 @@
      "start_year": null,
      "end_year": null,
      "current": null
+    },
+    {
+     "value": "Duke University",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://www.neuro.duke.edu/profile/derek-southwell",
+       "accessed": "2026-12-24",
+       "supports": "The faculty profile lists Derek Southwell at Duke with research on interneuron transplantation."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/39677799/",
+       "accessed": "2026-12-24",
+       "supports": "Lists Derek G Southwell, Department of Neurosurgery, Duke University School of Medicine, as last author.",
+       "pmid": "39677799"
+      }
+     ],
+     "note": "",
+     "institution": "Duke University",
+     "start_year": null,
+     "end_year": null,
+     "current": true
     }
    ],
    "career": {
@@ -64631,6 +64741,45 @@
      "start_year": null,
      "end_year": null,
      "current": null
+    },
+    {
+     "value": "UMass Chan Medical School",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://www.umassmed.edu/thymelab/people/dr.-summer-thyme",
+       "accessed": "2026-12-24",
+       "supports": "The lab page lists Summer Thyme as associate professor at UMass Chan Medical School."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/40406967/",
+       "accessed": "2026-12-24",
+       "supports": "Lists Summer B Thyme with a University of Massachusetts Chan Medical School address, as last author.",
+       "pmid": "40406967"
+      }
+     ],
+     "note": "",
+     "institution": "UMass Chan Medical School",
+     "start_year": null,
+     "end_year": null,
+     "current": true
+    },
+    {
+     "value": "University of Alabama at Birmingham",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/37072188/",
+       "accessed": "2026-12-24",
+       "supports": "Lists Summer B Thyme, Department of Neurobiology, University of Alabama at Birmingham, as last author.",
+       "pmid": "37072188"
+      }
+     ],
+     "note": "Seen on papers from 2023 to 2025; exact dates are not asserted.",
+     "institution": "University of Alabama at Birmingham",
+     "start_year": null,
+     "end_year": null,
+     "current": false
     }
    ],
    "career": {
@@ -147064,7 +147213,7 @@
   {
    "researcher_id": "pi_686887e663e750b2993509ce520b6df4",
    "reason": "The imported alias stored the display annotation '(d.2017)' as the surname, so no paper could match.",
-   "at": "2026-12-25T04:11:28+00:00",
+   "at": "2026-12-25T04:25:09+00:00",
    "before": {
     "aliases": [
      {
@@ -147100,7 +147249,7 @@
   {
    "researcher_id": "pi_228e95bf2ca95e29a7b7974e7a993d0e",
    "reason": "Papers are published as Carolyn S McBride, which the alias 'Lindy' cannot match.",
-   "at": "2026-12-25T04:11:28+00:00",
+   "at": "2026-12-25T04:25:09+00:00",
    "before": {
     "aliases": [
      {
@@ -147149,7 +147298,7 @@
   {
    "researcher_id": "pi_e0d5d381dad752f6bdcdb5982bb206e4",
    "reason": "Papers are published as James G Heys, which the alias 'Jim' cannot match.",
-   "at": "2026-12-25T04:11:28+00:00",
+   "at": "2026-12-25T04:25:09+00:00",
    "before": {
     "aliases": [
      {
@@ -147193,7 +147342,7 @@
   {
    "researcher_id": "pi_edc16ffc13295157b6b775c22409bc74",
    "reason": "Papers cited in this profile are published as Seungwon Choi.",
-   "at": "2026-12-25T04:11:28+00:00",
+   "at": "2026-12-25T04:25:09+00:00",
    "before": {
     "aliases": [
      {
@@ -147236,7 +147385,7 @@
   {
    "researcher_id": "pi_c2ed6655f64c538a894db503ccf7e71b",
    "reason": "Papers cited in this profile are published as Zheng Wu.",
-   "at": "2026-12-25T04:11:28+00:00",
+   "at": "2026-12-25T04:25:09+00:00",
    "before": {
     "aliases": [
      {
@@ -147279,7 +147428,7 @@
   {
    "researcher_id": "pi_f31e4b9090705e9b9c97e92b6c2f0939",
    "reason": "Papers are published as Brandon Weissbourd, which the alias 'Brady' cannot match.",
-   "at": "2026-12-25T04:11:28+00:00",
+   "at": "2026-12-25T04:25:09+00:00",
    "before": {
     "aliases": [
      {
@@ -147328,7 +147477,7 @@
   {
    "researcher_id": "pi_33257139b14b55789c6c6ef1d5b8e73d",
    "reason": "Papers are published with the first name Mehmet, which the alias 'Neset' cannot match.",
-   "at": "2026-12-25T04:11:28+00:00",
+   "at": "2026-12-25T04:25:09+00:00",
    "before": {
     "aliases": [
      {
@@ -147372,7 +147521,7 @@
   {
    "researcher_id": "pi_f18d9ce8464c5588aee657dfff588f10",
    "reason": "Some papers are published as Priyamvada Rajasethupathy.",
-   "at": "2026-12-25T04:11:28+00:00",
+   "at": "2026-12-25T04:25:09+00:00",
    "before": {
     "aliases": [
      {
@@ -147416,7 +147565,7 @@
   {
    "researcher_id": "pi_62262a2d4eb05287b749c029a3f4851b",
    "reason": "Some papers are published as Gordon Fishell, and the profile omitted the New York University laboratory he ran until 2017.",
-   "at": "2026-12-25T04:11:28+00:00",
+   "at": "2026-12-25T04:25:09+00:00",
    "before": {
     "aliases": [
      {
@@ -147505,7 +147654,7 @@
   {
    "researcher_id": "pi_1f65f439c1a85444a8fb7831f4e557a4",
    "reason": "Some papers are published as Connie Cepko.",
-   "at": "2026-12-25T04:11:28+00:00",
+   "at": "2026-12-25T04:25:09+00:00",
    "before": {
     "aliases": [
      {
@@ -147549,7 +147698,7 @@
   {
    "researcher_id": "pi_cc856812221e53e8b4c9eef652e6e704",
    "reason": "The roster label named the wrong university; ORCID and every last-author paper place her at Duke.",
-   "at": "2026-12-25T04:11:28+00:00",
+   "at": "2026-12-25T04:25:09+00:00",
    "before": {
     "affiliations": [
      {
@@ -147594,7 +147743,7 @@
   {
    "researcher_id": "pi_82fad8f3daba5bdb86b59b092ec82ad7",
    "reason": "The award-list label named the wrong university; ORCID and every last-author paper place her at Emory.",
-   "at": "2026-12-25T04:11:28+00:00",
+   "at": "2026-12-25T04:25:09+00:00",
    "before": {
     "affiliations": [
      {
@@ -147639,7 +147788,7 @@
   {
    "researcher_id": "pi_16d056df686b5c6fb711ad05686d3e28",
    "reason": "Papers from his Janelia laboratory were invisible because only UC San Diego was recorded.",
-   "at": "2026-12-25T04:11:28+00:00",
+   "at": "2026-12-25T04:25:09+00:00",
    "before": {
     "affiliations": [
      {
@@ -147695,7 +147844,7 @@
   {
    "researcher_id": "pi_05d7e684bf4c558c85ce2bc2f4946b24",
    "reason": "Papers from his Janelia laboratory were invisible because only UC San Diego was recorded.",
-   "at": "2026-12-25T04:11:28+00:00",
+   "at": "2026-12-25T04:25:09+00:00",
    "before": {
     "affiliations": [
      {
@@ -147742,6 +147891,353 @@
       "institution": "Janelia Research Campus",
       "start_year": 2007,
       "end_year": 2021,
+      "current": false
+     }
+    ]
+   }
+  },
+  {
+   "researcher_id": "pi_b34363a9e97950a982bab6e9eace9081",
+   "reason": "The award-list label is a training or unrelated institution. It is kept as unreviewed; the laboratory is elsewhere.",
+   "at": "2026-12-25T04:25:09+00:00",
+   "before": {
+    "affiliations": [
+     {
+      "value": "UT Southwestern Medical Center",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "University of Texas Southwestern Medical Center",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     }
+    ]
+   },
+   "after": {
+    "affiliations": [
+     {
+      "value": "UT Southwestern Medical Center",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "University of Texas Southwestern Medical Center",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     },
+     {
+      "value": "Yale University",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://orcid.org/0000-0001-8871-0055",
+        "accessed": "2026-12-24",
+        "supports": "Lists Yale University employment to the present."
+       },
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/40790269/",
+        "accessed": "2026-12-24",
+        "supports": "Lists Junjie U Guo, Department of Neuroscience, Yale University School of Medicine, as last author.",
+        "pmid": "40790269"
+       }
+      ],
+      "note": "",
+      "institution": "Yale University",
+      "start_year": null,
+      "end_year": null,
+      "current": true
+     }
+    ]
+   }
+  },
+  {
+   "researcher_id": "pi_577720dffbb15692985948f01145f0b9",
+   "reason": "The award-list label is a training or unrelated institution. It is kept as unreviewed; the laboratory is elsewhere.",
+   "at": "2026-12-25T04:25:09+00:00",
+   "before": {
+    "affiliations": [
+     {
+      "value": "Brandeis University",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "Brandeis University",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     }
+    ]
+   },
+   "after": {
+    "affiliations": [
+     {
+      "value": "Brandeis University",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "Brandeis University",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     },
+     {
+      "value": "Columbia University",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://orcid.org/0000-0002-1821-6809",
+        "accessed": "2026-12-24",
+        "supports": "Lists employment as assistant professor at Columbia University to the present."
+       },
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/40909737/",
+        "accessed": "2026-12-24",
+        "supports": "Lists Laura B Duvall, Department of Biological Sciences, Columbia University, as last author.",
+        "pmid": "40909737"
+       }
+      ],
+      "note": "",
+      "institution": "Columbia University",
+      "start_year": null,
+      "end_year": null,
+      "current": true
+     }
+    ]
+   }
+  },
+  {
+   "researcher_id": "pi_dd7798e345815bcba4e75152cd49658e",
+   "reason": "The award-list label is a training or unrelated institution. It is kept as unreviewed; the laboratory is elsewhere.",
+   "at": "2026-12-25T04:25:09+00:00",
+   "before": {
+    "affiliations": [
+     {
+      "value": "University of California, San Francisco",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "University of California, San Francisco",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     }
+    ]
+   },
+   "after": {
+    "affiliations": [
+     {
+      "value": "University of California, San Francisco",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "University of California, San Francisco",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     },
+     {
+      "value": "Duke University",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://www.neuro.duke.edu/profile/derek-southwell",
+        "accessed": "2026-12-24",
+        "supports": "The faculty profile lists Derek Southwell at Duke with research on interneuron transplantation."
+       },
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/39677799/",
+        "accessed": "2026-12-24",
+        "supports": "Lists Derek G Southwell, Department of Neurosurgery, Duke University School of Medicine, as last author.",
+        "pmid": "39677799"
+       }
+      ],
+      "note": "",
+      "institution": "Duke University",
+      "start_year": null,
+      "end_year": null,
+      "current": true
+     }
+    ]
+   }
+  },
+  {
+   "researcher_id": "pi_8e6b4255150251c0acc4a4e137dc6755",
+   "reason": "The award-list label is a training or unrelated institution. It is kept as unreviewed; the laboratory is elsewhere.",
+   "at": "2026-12-25T04:25:09+00:00",
+   "before": {
+    "affiliations": [
+     {
+      "value": "Northwestern University",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "Northwestern University",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     }
+    ]
+   },
+   "after": {
+    "affiliations": [
+     {
+      "value": "Northwestern University",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "Northwestern University",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     },
+     {
+      "value": "Boston University",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://www.bu.edu/psych/profile/mark-howe/",
+        "accessed": "2026-12-24",
+        "supports": "The faculty profile lists Mark Howe as director of the Howe Lab, which studies the basal ganglia."
+       },
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/39554032/",
+        "accessed": "2026-12-24",
+        "supports": "Lists Mark Howe, Department of Psychological & Brain Sciences, Boston University, as last author.",
+        "pmid": "39554032"
+       }
+      ],
+      "note": "",
+      "institution": "Boston University",
+      "start_year": null,
+      "end_year": null,
+      "current": true
+     }
+    ]
+   }
+  },
+  {
+   "researcher_id": "pi_44a9d782e6a251788b79b29fa613bfc8",
+   "reason": "The award-list label is a training or unrelated institution. It is kept as unreviewed; the laboratory is elsewhere.",
+   "at": "2026-12-25T04:25:09+00:00",
+   "before": {
+    "affiliations": [
+     {
+      "value": "Harvard University",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "Harvard University",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     }
+    ]
+   },
+   "after": {
+    "affiliations": [
+     {
+      "value": "Harvard University",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "Harvard University",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     },
+     {
+      "value": "Yale University",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://medicine.yale.edu/profile/liang-liang/",
+        "accessed": "2026-12-24",
+        "supports": "The faculty profile says Liang Liang joined Yale as an assistant professor in 2020 and lists the retina-to-thalamus paper cited in this profile."
+       },
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/40812301/",
+        "accessed": "2026-12-24",
+        "supports": "Lists Liang Liang, Department of Neuroscience, Yale University School of Medicine, as last author.",
+        "pmid": "40812301"
+       }
+      ],
+      "note": "",
+      "institution": "Yale University",
+      "start_year": 2020,
+      "end_year": null,
+      "current": true
+     }
+    ]
+   }
+  },
+  {
+   "researcher_id": "pi_aee82ad75aca526bb78f0bb3bcc0a7df",
+   "reason": "The award-list label is a training or unrelated institution. It is kept as unreviewed; the laboratory is elsewhere.",
+   "at": "2026-12-25T04:25:09+00:00",
+   "before": {
+    "affiliations": [
+     {
+      "value": "Icahn School of Medicine at Mount Sinai",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "Icahn School of Medicine at Mount Sinai",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     }
+    ]
+   },
+   "after": {
+    "affiliations": [
+     {
+      "value": "Icahn School of Medicine at Mount Sinai",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "Icahn School of Medicine at Mount Sinai",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     },
+     {
+      "value": "UMass Chan Medical School",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://www.umassmed.edu/thymelab/people/dr.-summer-thyme",
+        "accessed": "2026-12-24",
+        "supports": "The lab page lists Summer Thyme as associate professor at UMass Chan Medical School."
+       },
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/40406967/",
+        "accessed": "2026-12-24",
+        "supports": "Lists Summer B Thyme with a University of Massachusetts Chan Medical School address, as last author.",
+        "pmid": "40406967"
+       }
+      ],
+      "note": "",
+      "institution": "UMass Chan Medical School",
+      "start_year": null,
+      "end_year": null,
+      "current": true
+     },
+     {
+      "value": "University of Alabama at Birmingham",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/37072188/",
+        "accessed": "2026-12-24",
+        "supports": "Lists Summer B Thyme, Department of Neurobiology, University of Alabama at Birmingham, as last author.",
+        "pmid": "37072188"
+       }
+      ],
+      "note": "Seen on papers from 2023 to 2025; exact dates are not asserted.",
+      "institution": "University of Alabama at Birmingham",
+      "start_year": null,
+      "end_year": null,
       "current": false
      }
     ]

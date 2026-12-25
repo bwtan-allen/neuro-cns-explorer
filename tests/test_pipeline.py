@@ -204,6 +204,7 @@ class CacheAndRefreshTests(unittest.TestCase):
         self.addCleanup(directory.cleanup)
         root = Path(directory.name).resolve()
         (root / "data").mkdir()
+        (root / "exports").mkdir()
         write_json(root / "neuro_stats.json", {"years": list(range(years[0], years[1] + 1))})
         (root / "data" / "publications.sqlite3").write_bytes(b"published evidence")
         if registry:
@@ -212,7 +213,7 @@ class CacheAndRefreshTests(unittest.TestCase):
         with mock.patch.object(refresh_data, "ROOT", str(root)), \
                 mock.patch.object(refresh_data, "DATA", str(root / "data")), \
                 mock.patch("pipeline.unified_recount.last_complete_year", return_value=2026), \
-                mock.patch.object(refresh_data.subprocess, "run") as run:
+                mock.patch.object(refresh_data.subprocess, "run", side_effect=getattr(self, "failure", None)) as run:
             refresh_data.main(arguments)
         return root, [[str(part) for part in call.args[0]] for call in run.call_args_list]
 
@@ -235,8 +236,27 @@ class CacheAndRefreshTests(unittest.TestCase):
         root, commands = self.refresh("--limit", "3", "--output", "ROOT/preview.json")
         self.assertEqual(len(commands), 2)
         for command in commands:
-            self.assertEqual(self.option(command, "--database"), str(root / "preview.evidence.sqlite3"))
+            self.assertEqual(self.option(command, "--database"), str(root / "preview.evidence.sqlite3.partial"))
         self.assertEqual((root / "preview.evidence.sqlite3").read_bytes(), b"published evidence")
+        for destination in ("ROOT/data/researchers.json", "ROOT/exports/preview.json"):
+            with self.subTest(destination=destination), self.assertRaises(SystemExit), mock.patch("sys.stderr"):
+                self.refresh("--limit", "3", "--output", destination)
+
+    def test_another_spelling_of_the_published_path_is_not_a_preview(self):
+        root, _ = self.refresh()
+        if not (root / "NEURO_STATS.JSON").exists():
+            self.skipTest("This disk distinguishes upper and lower case.")
+        with self.assertRaises(SystemExit), mock.patch("sys.stderr"):
+            self.refresh("--limit", "3", "--start-year", "2020", "--output", "ROOT/NEURO_STATS.JSON")
+
+    def test_a_failed_preview_keeps_the_previous_one(self):
+        with tempfile.TemporaryDirectory() as elsewhere:
+            previous = Path(elsewhere) / "preview.evidence.sqlite3"
+            previous.write_bytes(b"previous preview")
+            self.failure = subprocess.CalledProcessError(1, "fixture")
+            with self.assertRaises(subprocess.CalledProcessError):
+                self.refresh("--limit", "3", "--output", str(Path(elsewhere) / "preview.json"))
+            self.assertEqual(previous.read_bytes(), b"previous preview")
 
     def test_relative_preview_path_belongs_to_the_caller_not_the_repository(self):
         with tempfile.TemporaryDirectory() as elsewhere, contextlib.chdir(elsewhere):
@@ -244,7 +264,7 @@ class CacheAndRefreshTests(unittest.TestCase):
             stale.write_bytes(b"earlier preview")
             _, commands = self.refresh("--limit", "3", "--output", "neuro_stats.json")
             self.assertEqual(self.option(commands[1], "--output"), str(Path(elsewhere).resolve() / "neuro_stats.json"))
-            self.assertEqual(self.option(commands[0], "--database"), str(Path(elsewhere).resolve() / stale))
+            self.assertEqual(self.option(commands[0], "--database"), str(Path(elsewhere).resolve() / stale) + ".partial")
             self.assertEqual(stale.read_bytes(), b"published evidence")
 
     def test_missing_registry_does_not_fall_back_to_legacy_discovery(self):

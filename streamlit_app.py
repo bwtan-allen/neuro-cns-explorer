@@ -27,9 +27,9 @@ RESEARCH_CONTEXT_COLUMNS = [
     "Model_organisms", "Model_organism_status", "Paper_species_mentions",
 ]
 COUNT_COLUMNS = ["CNS_total", "NeuronNatNeuro_total", "eLife_total", "nonCNS_total"]
-# Reasons a count may be too low, most actionable first.
-RECALL_NOTES = {
-    "possible_missing_institution": "Possible missing institution",
+# Reasons to check a count before relying on it. They are leads, not findings that papers are missing.
+COUNT_CHECKS = {
+    "unconfirmed_same_name": "Unconfirmed same-name papers",
     "no_matched_papers": "No matched papers",
     "common_name_partial_search": "Common name, partly searched",
 }
@@ -151,7 +151,7 @@ def load(path, file_version, backend_revision, start_year=None, end_year=None):
                              else "Identity review" if identity_review else "Evidence review"
                              if record.get("evidence_needs_refresh") or record.get("unresolved_papers")
                              else "No arithmetic flags"),
-            "Recall_note": ("; ".join(label for code, label in RECALL_NOTES.items() if code in codes)
+            "Count_check": ("; ".join(label for code, label in COUNT_CHECKS.items() if code in codes)
                             if record.get("recall_evidence") else "Not assessed"),
             "Review_notes": " | ".join(flag["Issue"] for flag in flags),
             **{f"CNS_{y}": cby.get(y) for y in years},
@@ -173,7 +173,7 @@ def csv_bytes(frame):
 
 def filter_awards(frame, selected):
     wanted = set(selected)
-    return frame[frame["Awards"].str.split(", ").map(lambda awards: bool(wanted.intersection(awards)))]
+    return frame[frame["Awards"].str.split(", ").map(lambda awards: bool(wanted.intersection(awards))).astype(bool)]
 
 
 def display_count(value):
@@ -186,7 +186,8 @@ def display_text(value, fallback="unknown"):
 
 def filter_tags(frame, selected, column):
     wanted = set(selected)
-    return frame[frame[column].map(lambda tags: bool(wanted.intersection(tags)))] if selected else frame
+    # An empty map() result is not boolean, and pandas would then select columns instead of rows.
+    return frame[frame[column].map(lambda tags: bool(wanted.intersection(tags))).astype(bool)] if selected else frame
 
 
 def researcher_labels(frame):
@@ -686,11 +687,11 @@ min_cns = st.sidebar.slider("Min CNS total", 0, max(1, maximum), 0, key="min_cns
 min_cns_years = st.sidebar.slider("Min CNS years covered", 0, N_YEARS, 0, key="min_cns_years")
 max_lab_age = st.sidebar.slider(f"Max career age / proxy as of {CAREER_YEAR} (0 = ignore)", 0, 25, 0, key="max_lab_age")
 statuses = st.sidebar.multiselect("Count status", sorted(df["Count_status"].unique()), key="count_statuses")
-recall_options = [note for note in RECALL_NOTES.values() if df["Recall_note"].str.contains(note, regex=False).any()]
-retain_choices("recall_notes", recall_options)
-recall_notes = st.sidebar.multiselect("Possible undercount", recall_options, key="recall_notes",
-                                      help="Counts that may be too low, judged on the whole saved search rather than "
-                                           "the selected years.")
+check_options = [check for check in COUNT_CHECKS.values() if df["Count_check"].str.contains(check, regex=False).any()]
+retain_choices("count_checks", check_options)
+count_checks = st.sidebar.multiselect("Count check", check_options, key="count_checks",
+                                      help="Counts worth checking, judged on the whole saved search rather than the "
+                                           "selected years.")
 core_only = st.sidebar.checkbox("Only 'core' neuroscience labels", value=False, key="core_only")
 
 f = df[df["Group"].isin(groups)].copy()
@@ -712,8 +713,8 @@ if max_lab_age:
     f = f[f["Lab_age"].notna() & f["Lab_age"].between(0, max_lab_age)]
 if statuses:
     f = f[f["Count_status"].isin(statuses)]
-if recall_notes:
-    f = f[f["Recall_note"].map(lambda notes: any(note in notes for note in recall_notes))]
+if count_checks:
+    f = f[f["Count_check"].map(lambda notes: any(check in notes for check in count_checks)).astype(bool)]
 if core_only:
     f = f[f["Neuro_confidence"].str.startswith("core", na=False)]
 
@@ -721,10 +722,9 @@ c1, c2, c3, c4 = st.columns(4)
 c1.metric("Researchers", len(f))
 c2.metric("Award/cohort labels", int((f["N_awards"] > 0).sum()))
 c3.metric("Conflicting counts", int((f["Count_status"] == "Conflicting counts").sum()))
-recall_assessed = f["Recall_note"].ne("Not assessed")
-c4.metric("Possible undercounts",
-          int((recall_assessed & f["Recall_note"].ne("")).sum()) if recall_assessed.any() else "n/a",
-          help="Zero matches, papers under the same name at an unrecorded institution, or a name too common to search "
+checked = f["Count_check"].ne("Not assessed")
+c4.metric("Counts to check", int((checked & f["Count_check"].ne("")).sum()) if checked.any() else "n/a",
+          help="No matches, unconfirmed papers under the same name at another institution, or a name too common to search "
                "fully. n/a means that this snapshot predates the check.")
 incomplete = int(f["Coverage_status"].eq("Incomplete selected window").sum())
 if incomplete:
@@ -756,13 +756,13 @@ if f.empty:
 if view == "Table":
     sort_col = st.selectbox("Sort by", ["CNS_total", "nonCNS_total", "CNS_years_covered", "Name"])
     show = f.sort_values(sort_col, ascending=(sort_col == "Name"), na_position="last")
-    columns = ["Name", "Institution", "Group", *COUNT_COLUMNS, "Recall_note", "CNS_gap_years", "Field", "Awards",
+    columns = ["Name", "Institution", "Group", *COUNT_COLUMNS, "Count_check", "CNS_gap_years", "Field", "Awards",
                "Career_stage", *RESEARCH_CONTEXT_COLUMNS, "Topics", "Methods", "Count_status", "Identity_status",
                "Institution_status", "Lab_start_year", "Lab_start_status", "Faculty_appointment_year",
                "Faculty_appointment_status", "Lab_age", "Lab_age_source", "Publication_model",
                "Annual_coverage", "Count_source", "Researcher_ID"]
     st.dataframe(show[columns], height=560, hide_index=True, column_config=PINNED_NAME)
-    st.caption("Recall_note marks counts that may be too low. No arithmetic flags does not mean verified. Open Data quality for review notes and missing provenance.")
+    st.caption("Count_check marks counts worth checking first. No arithmetic flags does not mean verified. Open Data quality for review notes and missing provenance.")
     st.download_button("Download filtered CSV", csv_bytes(show), f"filtered_neuro_stats_{PERIOD}.csv", "text/csv")
 
 elif view == "Rankings":
@@ -776,7 +776,7 @@ elif view == "Rankings":
     else:
         ranked = ranked.assign(Researcher=ranked["UI_key"].map(LABELS))
         fig = ranked_bars(ranked, metric, "Researcher", color="Group", color_discrete_map=GROUP_COLORS,
-                          hover_data=["Field", "Recall_note", "Count_status", "Publication_model", "Annual_coverage"])
+                          hover_data=["Field", "Count_check", "Count_status", "Publication_model", "Annual_coverage"])
         if metric in COUNT_COLUMNS:
             fig.update_xaxes(**whole_number_ticks(ranked[metric].max()))
         st.plotly_chart(fig)
@@ -808,9 +808,9 @@ elif view == "Researcher detail":
                                   ["CNS", "Neuron + Nat Neurosci", "eLife", "non-CNS (includes subsets)"],
                                   ["CNS_total", "NeuronNatNeuro_total", "eLife_total", "nonCNS_total"]):
         column.metric(label, display_count(row[key]))
-    recall = [issue["Issue"] for issue in issue_rows if issue["Record"] == row.name and issue["Code"] in RECALL_NOTES]
-    if recall:
-        st.warning("These counts may be too low. " + " ".join(recall))
+    reasons = [issue["Issue"] for issue in issue_rows if issue["Record"] == row.name and issue["Code"] in COUNT_CHECKS]
+    if reasons:
+        st.warning("Check these counts before relying on them. " + " ".join(reasons))
     fig = go.Figure()
     for prefix, label, color in (("CNS", "CNS", "#d62728"), ("field", "Neuron + Nat Neurosci", "#9467bd"),
                                  ("elife", "eLife", "#2ca02c"), ("nonCNS", "non-CNS (includes subsets)", "#c7c7c7")):
@@ -855,7 +855,7 @@ elif view == "Compare":
                        "and rates are n/a; known annual points are preserved without connecting across missing years.")
         if comparison["Evidence_needs_refresh"].any():
             st.warning("Some saved evidence predates profile matching changes and needs refresh; the app does not fetch updates.")
-        columns = ["Name", "Institution", *COUNT_COLUMNS, "Recall_note",
+        columns = ["Name", "Institution", *COUNT_COLUMNS, "Count_check",
                    "CNS_avg_per_yr", "nonCNS_avg_per_yr", "CNS_per_active_year", "Active_years_in_window",
                    *RESEARCH_CONTEXT_COLUMNS, "Institution_status", "Identity_status", "Publication_model",
                    "Lab_start_year", "Lab_start_status", "Faculty_appointment_year", "Faculty_appointment_status",
@@ -903,7 +903,7 @@ elif view == "CNS vs non-CNS":
     else:
         fig = px.scatter(scatter, x="nonCNS_total", y="CNS_total", color="Group", hover_name="Name",
                          color_discrete_map=GROUP_COLORS, opacity=0.8, height=620,
-                         hover_data=["Institution", "Field", "Recall_note", "Count_status", "Publication_model",
+                         hover_data=["Institution", "Field", "Count_check", "Count_status", "Publication_model",
                                      "Annual_coverage", "Researcher_ID"])
         fig.update_traces(marker_size=9)
         for rate in (0.5, 1):
@@ -930,7 +930,7 @@ elif view == "Rising stars":
         age_mask |= rs["Lab_age"].isna()
     rs = rs[age_mask].sort_values(["Lab_age", "CNS_total"], ascending=[True, False], na_position="last")
     st.metric("Candidates / awardees shown", len(rs))
-    columns = ["Name", "Institution", "Awards", *COUNT_COLUMNS, "Recall_note", "Lab_age", "Lab_age_source",
+    columns = ["Name", "Institution", "Awards", *COUNT_COLUMNS, "Count_check", "Lab_age", "Lab_age_source",
                "Career_stage", "Lab_start_year", "Lab_start_status", "Faculty_appointment_year", "Faculty_appointment_status",
                "ORCID_employment_year", "First_senior_paper", *RESEARCH_CONTEXT_COLUMNS, "Topics", "Methods",
                "Count_status", "Identity_status", "Institution_status", "Publication_model", "Annual_coverage", "Researcher_ID"]
@@ -942,7 +942,7 @@ elif view == "Rising stars":
     if not plot.empty:
         fig = px.scatter(plot, x="Start", y="CNS_total", color="Group", symbol="Date_basis",
                          color_discrete_map=GROUP_COLORS, opacity=0.8, hover_name="Name", height=500,
-                         hover_data=["Institution", "Awards", "Career_stage", "Recall_note", "Count_status",
+                         hover_data=["Institution", "Awards", "Career_stage", "Count_check", "Count_status",
                                      "Lab_age_source", "Researcher_ID"],
                          labels={"Start": "Sourced independent-lab start / unverified career proxy",
                                  "CNS_total": f"CNS matches ({PERIOD})"})
@@ -999,13 +999,13 @@ elif view == "Data quality":
         {"Review area": "Legacy, not unified paper evidence", "Researchers": int(f["Publication_model"].ne("unified-papers").sum())},
         {"Review area": "Evidence needs refresh after a method or profile change", "Researchers": int(f["Evidence_needs_refresh"].sum())},
         {"Review area": "Unresolved candidate papers", "Researchers": int(f["Unresolved_papers"].gt(0).sum())},
-        *({"Review area": f"Possible undercount: {note.lower()}",
-           "Researchers": int(f["Recall_note"].str.contains(note, regex=False).sum())}
-          for note in RECALL_NOTES.values() if recall_assessed.any()),
+        *({"Review area": f"Count to check: {check.lower()}",
+           "Researchers": int(f["Count_check"].str.contains(check, regex=False).sum())}
+          for check in COUNT_CHECKS.values() if checked.any()),
     ])
     st.dataframe(gaps, hide_index=True)
-    if not recall_assessed.any():
-        st.caption("Possible undercounts are not assessed in this snapshot; they appear after the next refresh.")
+    if not checked.any():
+        st.caption("Count checks are not available for this snapshot; they appear after the next refresh.")
     issues = pd.DataFrame(issue_rows, columns=["Record", "Name", "Institution", "Severity", "Code", "Issue"])
     issues = issues[issues["Record"].isin(f.index)]
     issues.insert(1, "Researcher_ID", issues["Record"].map(df["Researcher_ID"]))

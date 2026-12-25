@@ -194,6 +194,10 @@ class UnifiedTests(unittest.TestCase):
                                    {**claim("Sung Soo Ye"), "given": "Sung Soo", "family": "Ye"}]
         queries = [search["query"] for search in unified.full_name_searches(self.profile, 2019, 2020)]
         self.assertEqual(len(queries), 3)
+        documented = {"aliases": [{"given": "Richard S.", "family": "Smith"}, {"given": "Richard", "family": "Smith"}]}
+        broad, narrow = [search["query"] for search in unified.full_name_searches(documented, 2019, 2020)]
+        self.assertIn('("Smith Richard"[FAU] OR', broad)
+        self.assertIn('("Smith Richard S*"[FAU])', narrow)
         self.assertIn('"Ye L*"[LAUT] AND ("Ye Li"[FAU] OR "Ye Li A*"[FAU]', queries[0])
         self.assertNotIn('"Ye Li*"[FAU]', queries[0])
         self.assertIn('"Ye Sung Soo"[FAU]', queries[2])
@@ -402,12 +406,49 @@ class EvidenceAndWindowTests(unittest.TestCase):
             without_database = build_snapshot({**self.source, "records": [current]}, self.registry)["records"][0]
             self.profile["aliases"] = []
             withdrawn = build_snapshot(self.source, self.registry, store)["records"][0]
+            self.profile["aliases"] = [{**claim("Xiaoxi Zhuang"), "given": "Xiaoxi", "family": "Zhuang"}]
+            corrected = build_snapshot(self.source, self.registry, store)["records"][0]
+            corrected_without_database = build_snapshot({**self.source, "records": [current]}, self.registry)["records"][0]
         self.assertFalse(current["evidence_needs_refresh"])
         for row in (edited["records"][0], without_database):
             self.assertEqual((row["cns_total"], row["noncns_total"]), (1, 3))
             self.assertTrue(row["evidence_needs_refresh"])
-        self.assertIsNone(withdrawn["cns_total"])
-        self.assertEqual(withdrawn["publication_model"], "unresolved-identity")
+        for row in (withdrawn, corrected, corrected_without_database):
+            self.assertIsNone(row["cns_total"])
+            self.assertEqual((row["publication_model"], row["publications"]), ("unresolved-identity", []))
+        self.assertIn("names changed", corrected["identity_warning"])
+
+    def test_changed_institution_keywords_make_a_saved_search_outdated(self):
+        saved = result(self.profile, self.papers)
+        saved["query"] = saved["query"].replace("Harvard University", "An earlier keyword")
+        with EvidenceStore(self.database) as store:
+            store.save(self.profile["id"], saved)
+            row = build_snapshot(self.source, self.registry, store)["records"][0]
+        self.assertEqual(row["cns_total"], 1)
+        self.assertTrue(row["evidence_needs_refresh"])
+
+    def test_a_published_record_without_a_profile_is_outdated_rather_than_an_error(self):
+        current = self.publish()["records"][0]
+        current.pop("profile")
+        row = build_snapshot({**self.source, "records": [current]}, self.registry)["records"][0]
+        self.assertTrue(row["evidence_needs_refresh"])
+
+    def test_people_sharing_a_corrected_article_are_counted_again_in_the_same_run(self):
+        other = {**copy.deepcopy(self.profile), "id": "pi_" + "a" * 32, "name": "Other Zhuang", "legacy_keys": []}
+        self.registry["profiles"][other["id"]] = other
+        path = Path(self.directory.name) / "registry.json"
+        write_json(path, self.registry)
+        corrected = {**self.papers[0], "retracted": True}
+        with EvidenceStore(self.database) as store:
+            store.save(other["id"], result(other, [self.papers[0]]))
+        with mock.patch.object(unified, "recount", side_effect=lambda profile, *window: result(profile, [corrected])) as recount:
+            unified.main(["--registry", str(path), "--database", str(self.database), "--id", self.profile["id"],
+                          "--start-year", "2020", "--end-year", "2020"])
+        self.assertEqual([call.args[0]["id"] for call in recount.call_args_list], [self.profile["id"], other["id"]])
+        self.assertEqual(recount.call_args_list[1].args[1:], (2019, 2020))
+        with EvidenceStore(self.database, readonly=True) as store:
+            self.assertEqual(store.outdated_runs(), [])
+            self.assertEqual(store.result(other["id"])["papers"][0]["decision"], "excluded")
 
     def test_recall_describes_the_whole_search_not_the_published_window(self):
         self.papers = [self.papers[0]]
@@ -436,22 +477,21 @@ class EvidenceAndWindowTests(unittest.TestCase):
                              last_author_orcids=[orcid] if number else []) for number in range(3)]
         self.papers.append(paper("9", "other", last_author_orcids=[f"https://orcid.org/{orcid}"]))
         issues = {issue["Code"]: issue["Issue"] for issue in audit_dataset(self.publish())}
-        self.assertIn("2 of them share an ORCID with a counted paper", issues["possible_missing_institution"])
+        self.assertIn("2 of them share an ORCID with a counted paper", issues["unconfirmed_same_name"])
         self.papers.pop()
         row = self.publish()["records"][0]
         self.assertEqual(row["cns_total"], 0)
         self.assertEqual(row["recall_evidence"]["unrecorded_institutions"], ["Janelia Research Campus"])
         issues = {issue["Code"]: issue["Issue"] for issue in audit_dataset(self.publish())}
-        self.assertIn("3 eligible last-author papers", issues["possible_missing_institution"])
-        self.assertIn("Janelia Research Campus", issues["possible_missing_institution"])
+        self.assertIn("3 last-author papers carry this name", issues["unconfirmed_same_name"])
+        self.assertIn("Janelia Research Campus", issues["unconfirmed_same_name"])
         self.assertIn("no_matched_papers", issues)
         self.assertEqual(row["excluded_publications"][0]["last_author_affiliations"], ["Janelia Research Campus, Ashburn, VA"])
 
     def test_publishing_is_refused_when_one_persons_papers_collapse_behind_gains(self):
-        def ledger(edited=None, **people):
+        def ledger(**people):
             return {"years": [2019, 2020], "records": [
                 {"researcher_id": name, "name": name, "publication_model": "unified-papers",
-                 "profile": {"aliases": ["edited" if name == edited else "original"], "orcid": {}, "affiliations": [], "paper_overrides": []},
                  "publications": [{"pmid": f"{name}{number}", "year": 2019} for number in numbers]}
                 for name, numbers in people.items()]}
         before = ledger(large=range(200), small=range(6))
@@ -463,11 +503,15 @@ class EvidenceAndWindowTests(unittest.TestCase):
         few = {f"p{number}": range(1) for number in range(150)}
         with self.assertRaisesRegex(ValueError, "researchers fell to zero"):
             check_retention(ledger(large=range(900), **few), ledger(large=range(1100), **{**few, "p1": [], "p2": []}))
-        check_retention(before, ledger(large=range(260), small=[], edited="small"))
-        with self.assertRaisesRegex(ValueError, "more than half of the papers are gone for small"):
-            check_retention(before, ledger(large=range(260)))
+        check_retention(before, ledger(large=range(260), small=[]), accepted=["small"])
+        with self.assertRaisesRegex(ValueError, "more than half of the papers are gone for large"):
+            check_retention(before, ledger(large=[], small=[]), accepted=["small"])
+        extended = {**copy.deepcopy(before), "years": [2019, 2020, 2021]}
+        check_retention(before, extended)
+        for record in extended["records"]:
+            record["cns_by_year"] = {"2021": 0}
         with self.assertRaisesRegex(ValueError, "added year 2021"):
-            check_retention(before, {**before, "years": [2019, 2020, 2021]})
+            check_retention(before, extended)
 
     def test_retention_protects_the_replaced_snapshot_whatever_the_input_is(self):
         published = self.publish()

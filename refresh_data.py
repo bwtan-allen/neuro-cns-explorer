@@ -85,13 +85,19 @@ def main(argv=None):
     parser.add_argument("--end-year", type=int)
     parser.add_argument("--output", type=Path, default=Path(ROOT) / "neuro_stats.json",
                         help="Another path is a preview: published evidence, snapshot, and exports stay untouched.")
+    parser.add_argument("--accept-losses-for", action="append", default=[], metavar="ID",
+                        help="Researcher ID whose lost papers were reviewed after a profile correction.")
     parser.add_argument("--accept-losses", action="store_true",
-                        help="After review, publish even though many previously counted papers are gone.")
+                        help="Skip the lost-paper check for everyone; only for a reviewed change to the counting method.")
     args = parser.parse_args(argv)
     # Subprocesses run from the repository root, so settle a relative path against the caller's directory here.
     args.output = args.output.resolve()
     published = (Path(ROOT) / "neuro_stats.json").resolve()
-    preview = args.output != published
+    # samefile() also recognizes NEURO_STATS.JSON on a case-insensitive disk.
+    preview = not (args.output.exists() and published.exists() and args.output.samefile(published)) and args.output != published
+    if preview and any(folder.exists() and parent.exists() and parent.samefile(folder)
+                       for folder in (Path(DATA), Path(ROOT) / "exports") for parent in args.output.parents):
+        parser.error("Write previews outside data/ and exports/, which hold published files.")
     if not args.legacy_discovery:
         registry = Path(DATA) / "researchers.json"
         if not registry.exists():
@@ -109,13 +115,14 @@ def main(argv=None):
                          "would become incomplete. Refresh the full roster, or preview with --output.")
         database = Path(DATA) / "publications.sqlite3"
         if preview:
-            # Always start from the published evidence; results of an earlier preview must not leak into this one.
-            preview_database = args.output.with_name(args.output.stem + ".evidence.sqlite3")
-            preview_database.parent.mkdir(parents=True, exist_ok=True)
-            preview_database.unlink(missing_ok=True)
+            # Start from the published evidence, never from an earlier preview, and keep that preview until this one works.
+            sidecar = args.output.with_name(args.output.stem + ".evidence.sqlite3")
+            staged = sidecar.with_name(sidecar.name + ".partial")
+            staged.parent.mkdir(parents=True, exist_ok=True)
+            staged.unlink(missing_ok=True)
             if database.exists():
-                shutil.copyfile(database, preview_database)
-            database = preview_database
+                shutil.copyfile(database, staged)
+            database = staged
         common = ["--registry", str(registry), "--database", str(database),
                   "--start-year", str(start_year), "--end-year", str(end_year)]
         selected = []
@@ -130,9 +137,12 @@ def main(argv=None):
         log("unified all-journal recount (HHMI and non-HHMI use the same rules)")
         run_module("pipeline.unified_recount", *common, *selected)
         log("publishing registry-linked snapshot")
+        accepted = [value for researcher_id in args.accept_losses_for for value in ("--accept-losses-for", researcher_id)]
         run_module("pipeline.snapshot", *common, "--input", str(published), "--output", str(args.output),
-                   *(["--accept-losses"] if args.accept_losses else []))
-        if not preview:
+                   *accepted, *(["--accept-losses"] if args.accept_losses else []))
+        if preview:
+            os.replace(staged, sidecar)
+        else:
             run("make_exports.py")
         log("DONE")
         return 0

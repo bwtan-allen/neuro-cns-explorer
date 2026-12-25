@@ -82,7 +82,7 @@ URL, access date, and the specific fact supported.
 | Career proxy | ORCID employment or first last-author paper; neither proves when an independent lab began |
 | HHMI / award cohort | Historical discovery labels; do not infer current status from the cohort alone |
 | Count of zero | Zero included matches under the recorded query and matching policy, not proof of no publications |
-| `Recall_note` | The count may be too low: nothing matched, papers under the same name list an unrecorded institution, or the name is too common to search fully |
+| `Count_check` | A reason to check the count first: nothing matched, unconfirmed papers carry the same name at another institution, or the name is too common to search fully. A lead, not a finding that papers are missing |
 | Missing count | Unavailable coverage, not zero |
 | Snapshot build date | Assembly date, not the date every underlying claim or paper was refreshed |
 | Source-backed lab model | A separately sourced description of lab/historical research, not a species word found in a paper |
@@ -117,8 +117,8 @@ initial-prefix expansion so `D` does not accidentally omit `DJ`:
    are also supported. PubMed's affiliation phrases stop at commas, so
    `University of California, Berkeley` is searched by segment. Searching for the whole
    phrase misses most papers from such institutions.
-2. **Full name at any institution**, one search per name: the name alone or followed by a
-   middle name or initial. This finds papers from an institution that the profile lacks.
+2. **Full name at any institution**, one search per name: the first name alone or followed
+   by a middle name or initial, and any longer documented form on its own. This finds papers from an institution that the profile lacks.
    They stay unresolved, and the review queue names the institution so it can be recorded.
    Many of them belong to namesakes, so they are leads, not evidence. A name that matches
    more than 20 papers per window year is too common to review; that search is skipped and
@@ -150,8 +150,10 @@ mistaken for a retraction notice.
 Each completed query retains its window, policy, method version, profile-input
 fingerprint, and retrieval date. The snapshot uses the decisions saved with each run and
 never decides again: today's rules or profile cannot be applied to a search that did not
-look for the same papers. Counts from an earlier method or profile are marked as needing
-a refresh. So is a run whose shared article was later corrected. Every parsed article has an inclusion, exclusion,
+look for the same papers. Counts from an earlier method, search, or profile are marked as
+needing a refresh. If the profile no longer accepts a name that was counted, the counts
+become unknown until the person is counted again. When a refresh finds a correction to an
+article shared by several researchers, it counts the others again too. Every parsed article has an inclusion, exclusion,
 or unresolved decision with a reason. Publication metadata includes PMID, DOI,
 title, journal, dates, last-author evidence, MeSH/keywords, and source URL.
 Contact email addresses are removed from newly parsed affiliation text.
@@ -375,7 +377,8 @@ A full-roster refresh extends the window through the last complete calendar year
 In January that newest year can still lack a few late-December papers that PubMed is
 indexing; later refreshes add them. A run limited by `--name`, `--id`, or `--limit`
 cannot change the published window, because everyone else would become incomplete.
-Any other `--output` path is a preview and leaves the published files alone.
+Any other `--output` path outside `data/` and `exports/` is a preview. It starts from the
+published evidence, keeps its own copy beside the output, and leaves published files alone.
 
 Recount caches expire after 30 days and invalidate on matching inputs, query
 policy, or method changes. A failed subprocess stops snapshot publication.
@@ -384,8 +387,15 @@ Before replacing the snapshot, the pipeline compares counted PMIDs person by per
 and refuses to publish if more than 5% of them are gone, if anyone with at least five
 papers loses more than half, if more than 1% of researchers fall to zero, or if nobody
 has a paper in a newly added year. Totals are not enough: gains elsewhere would hide such
-a loss. Losses that follow an edit to a person's own profile are printed but do not block
-publication. After reviewing any other real correction, publish it with `--accept-losses`.
+a loss. If you corrected a profile and the person rightly loses papers, name that person;
+everyone else stays protected:
+
+```bash
+python refresh_data.py --name 'Exact Name' --accept-losses-for pi_...
+```
+
+`--accept-losses` skips the check for everyone. Reserve it for a reviewed change to the
+counting method.
 Unresolved identities and unsourced profile facts remain visibly outstanding.
 HHMI and non-HHMI researchers use the same unified counter.
 

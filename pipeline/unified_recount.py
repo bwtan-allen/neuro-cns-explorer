@@ -146,16 +146,19 @@ def full_name_searches(profile, start_year, end_year):
 
     Each name is searched separately so that one common alias cannot disable the others. A name matches alone or
     before a middle name or initial; a plain "Ye Li*" would also match Lixing and exceed the limit for no reason.
-    A given name with several full parts is also searched whole: "Sung Soo Kim" is far rarer than "Sung Kim".
+    A longer given name is also searched whole: "Sung Soo Kim" and "Richard S. Smith" are far rarer than their
+    first names alone.
     """
     limit = NAMESAKES_PER_YEAR * (end_year - start_year + 1)
     queries = []
     for alias in profile["aliases"]:
         parts = alias["given"].replace(".", " ").split()
-        full = [index for index, part in enumerate(parts) if has_full_given_name(part)]
-        for last in full[:1] + full[-1:]:
+        first_full = next((index for index, part in enumerate(parts) if has_full_given_name(part)), None)
+        for last in () if first_full is None else (first_full, len(parts) - 1):
             name = " ".join([alias["family"], *parts[:last + 1]])
-            forms = " OR ".join(f'"{form}"[FAU]' for form in [name, *(f"{name} {letter}*" for letter in string.ascii_uppercase)])
+            forms = ([name, *(f"{name} {letter}*" for letter in string.ascii_uppercase)] if has_full_given_name(parts[last])
+                     else [f"{name}*"])
+            forms = " OR ".join(f'"{form}"[FAU]' for form in forms)
             queries.append(f'"{alias["family"]} {parts[0][0]}*"[LAUT] AND ({forms}) '
                            f'AND ("{start_year}"[dp]:"{end_year}"[dp])')
     return [{"query": query, "limit": limit} for query in dict.fromkeys(queries)]
@@ -286,7 +289,31 @@ def recount(profile, start_year, end_year):
 def same_queries(metadata, profile):
     window = metadata["start_year"], metadata["end_year"]
     saved = [{key: search[key] for key in ("query", "limit")} for search in metadata.get("name_searches", [])]
-    return metadata.get("query") == query_for(profile, *window) and saved == full_name_searches(profile, *window)
+    try:
+        return metadata.get("query") == query_for(profile, *window) and saved == full_name_searches(profile, *window)
+    except ValueError:
+        return False
+
+
+def run_is_current(metadata, profile):
+    """Whether a saved run used today's method, profile, and searches, and its shared articles are unchanged."""
+    return (metadata.get("method_version") == METHOD_VERSION
+            and metadata.get("profile_fingerprint") == matching_fingerprint(profile)
+            and not metadata.get("shared_evidence_changed")
+            and same_queries(metadata, profile))
+
+
+def names_accepted(profile, papers):
+    """Whether counted papers still carry a name the profile accepts; if not, they may be another person's."""
+    for paper in papers:
+        reason = paper.get("reason") or ""
+        if reason == "last_author_orcid" or reason.startswith("source_backed_override") or "last_author_given" not in paper:
+            continue
+        aliases = [alias for alias in profile["aliases"]
+                   if normalize(alias["family"]) == normalize(paper["last_author_family"])]
+        if "matched" not in alias_relations(aliases, paper["last_author_given"]):
+            return False
+    return True
 
 
 def reclassify(profile, result):
@@ -311,19 +338,13 @@ def reclassify(profile, result):
 
 
 def cache_current(metadata, profile, start_year, end_year, max_age_days=30):
-    if not metadata or metadata.get("method_version") != METHOD_VERSION:
+    if not metadata or not run_is_current(metadata, profile):
         return False
-    if metadata.get("profile_fingerprint") != matching_fingerprint(profile):
-        return False
-    if metadata.get("start_year", end_year + 1) > start_year or metadata.get("end_year", start_year - 1) < end_year:
-        return False
-    if metadata.get("shared_evidence_changed"):
+    if metadata["start_year"] > start_year or metadata["end_year"] < end_year:
         return False
     # A wider search that skipped a common name does not cover a narrower one that would have fit the limit.
     if ((metadata["start_year"], metadata["end_year"]) != (start_year, end_year)
             and any(not search["used"] for search in metadata.get("name_searches", []))):
-        return False
-    if not same_queries(metadata, profile):
         return False
     try:
         fetched_at = datetime.datetime.fromisoformat(metadata.get("fetched_at", ""))
@@ -375,33 +396,41 @@ def main(argv=None):
     completed = 0
     skipped = 0
     with EvidenceStore(args.database) as store:
-        for researcher_id in selected:
-            profile = profiles[researcher_id]
-            has_given = any(has_full_given_name(alias["given"]) for alias in profile["aliases"])
-            if not has_given and profile["orcid"]["status"] != "source-backed":
-                if args.ids or args.name:
-                    raise ValueError(f"{profile['name']}: curate a full given-name alias or linked ORCID before recounting.")
-                print(f"NEEDS IDENTITY REVIEW: {profile['name']} ({researcher_id}); retained as legacy, not counted as zero.",
-                      flush=True)
-                skipped += 1
-                continue
-            if args.reclassify_only:
-                existing = store.result(researcher_id)
-                if existing is None:
-                    print(f"NEEDS INITIAL FETCH: {profile['name']} ({researcher_id}); no evidence to reclassify.", flush=True)
+        # After the selected people, count again anyone whose saved decisions were outdated by a correction to a
+        # shared article. A third round settles corrections that arrive while the second one runs.
+        for attempt in range(1 if args.reclassify_only else 3):
+            for researcher_id in selected if attempt == 0 else store.outdated_runs():
+                profile = profiles.get(researcher_id)
+                if profile is None:
+                    continue
+                has_given = any(has_full_given_name(alias["given"]) for alias in profile["aliases"])
+                if not has_given and profile["orcid"]["status"] != "source-backed":
+                    if attempt == 0 and (args.ids or args.name):
+                        raise ValueError(f"{profile['name']}: curate a full given-name alias or linked ORCID before recounting.")
+                    print(f"NEEDS IDENTITY REVIEW: {profile['name']} ({researcher_id}); retained as legacy, not counted as zero.",
+                          flush=True)
                     skipped += 1
                     continue
-                store.save(researcher_id, reclassify(profile, existing))
+                if args.reclassify_only:
+                    existing = store.result(researcher_id)
+                    if existing is None:
+                        print(f"NEEDS INITIAL FETCH: {profile['name']} ({researcher_id}); no evidence to reclassify.", flush=True)
+                        skipped += 1
+                        continue
+                    store.save(researcher_id, reclassify(profile, existing))
+                    completed += 1
+                    continue
+                start_year, end_year = args.start_year, args.end_year
+                metadata = store.metadata(researcher_id)
+                if attempt:
+                    start_year, end_year = min(start_year, metadata["start_year"]), max(end_year, metadata["end_year"])
+                elif not args.force and cache_current(metadata, profile, start_year, end_year, args.max_age_days):
+                    continue
+                result = recount(profile, start_year, end_year)
+                store.save(researcher_id, result)
+                counts = Counter(paper["decision"] for paper in result["papers"])
                 completed += 1
-                continue
-            if not args.force and cache_current(store.metadata(researcher_id), profile,
-                                                 args.start_year, args.end_year, args.max_age_days):
-                continue
-            result = recount(profile, args.start_year, args.end_year)
-            store.save(researcher_id, result)
-            counts = Counter(paper["decision"] for paper in result["papers"])
-            completed += 1
-            print(f"{profile['name']}: {dict(counts)}", flush=True)
+                print(f"{profile['name']}: {dict(counts)}", flush=True)
     print(f"Unified evidence updated for {completed} researchers; {skipped} skipped (see explicit reasons above).")
     return 0
 
