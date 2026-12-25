@@ -82,7 +82,7 @@ URL, access date, and the specific fact supported.
 | Career proxy | ORCID employment or first last-author paper; neither proves when an independent lab began |
 | HHMI / award cohort | Historical discovery labels; do not infer current status from the cohort alone |
 | Count of zero | Zero included matches under the recorded query and matching policy, not proof of no publications |
-| `Count_check` | A reason to check the count first: nothing matched, unconfirmed papers carry the same name at another institution, or the name is too common to search fully. A lead, not a finding that papers are missing |
+| `Count_check` | A reason to check the count first: nothing matched, unconfirmed papers carry the same name at another institution, or the name is too common to search fully. A lead, not a finding that papers are missing. "Not assessed" until the person is counted with the current method and profile |
 | Missing count | Unavailable coverage, not zero |
 | Snapshot build date | Assembly date, not the date every underlying claim or paper was refreshed |
 | Source-backed lab model | A separately sourced description of lab/historical research, not a species word found in a paper |
@@ -384,7 +384,8 @@ published evidence, keeps its own copy beside the output, and leaves published f
 Only one preview at a time can write to the same path.
 
 Recount caches expire after 30 days and invalidate on matching inputs, query
-policy, or method changes. A failed subprocess stops snapshot publication.
+policy, or method changes, or once a year that was still running when it was searched
+has ended. A failed subprocess stops snapshot publication.
 
 Before replacing the snapshot, the pipeline compares counted PMIDs person by person
 and refuses to publish if more than 5% of them are gone, if anyone with at least five
@@ -398,7 +399,8 @@ python refresh_data.py --name 'Exact Name' --accept-losses-for pi_...
 ```
 
 `--accept-losses` skips the check for everyone. Reserve it for a reviewed change to the
-counting method.
+counting method. Nothing skips the last check: a window that was not searched for everyone
+cannot replace known totals; write it to a new path instead.
 Unresolved identities and unsourced profile facts remain visibly outstanding.
 HHMI and non-HHMI researchers use the same unified counter.
 

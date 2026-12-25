@@ -14,7 +14,7 @@ from .profiles import (
 )
 from .storage import write_json
 from .taxonomy import TAG_METHOD_VERSION, retag_paper
-from .unified_recount import METHOD_VERSION, identity_contradicted, run_is_current, usable_identity
+from .unified_recount import METHOD_VERSION, identity_contradicted, run_is_current, runs_to_repair, usable_identity
 
 
 PREFIXES = ("cns", "noncns", "fieldtier", "elife")
@@ -223,6 +223,10 @@ def build_snapshot(source, registry, store=None, start_year=None, end_year=None)
     end_year = source["years"][-1] if end_year is None else end_year
     if not 1800 <= start_year <= end_year <= datetime.date.today().year:
         raise ValueError("Invalid publication window.")
+    waiting = runs_to_repair(store, registry["profiles"]) if store is not None else []
+    if waiting:
+        raise ValueError("Shared articles were corrected after these people were counted, so their saved decisions may be wrong: "
+                         f"{', '.join(registry['profiles'][key]['name'] for key in waiting)}. Run the refresh again.")
     years = list(range(start_year, end_year + 1))
     records = []
     for record in source["records"]:
@@ -268,7 +272,10 @@ def build_snapshot(source, registry, store=None, start_year=None, end_year=None)
         "generated": datetime.date.today().isoformat(),
         "generated_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
         "authorship_measure": "last-author matches, not verified corresponding authorship",
-        "career_reference_year": end_year, "partial_calendar_year": end_year == datetime.date.today().year,
+        "career_reference_year": end_year,
+        # Also partial when any search ran before that year was over, however late the snapshot is built.
+        "partial_calendar_year": end_year == datetime.date.today().year or any(
+            int(record["count_fetched_at"][:4]) <= end_year for record in records if record.get("count_fetched_at")),
     }
     snapshot["coverage"] = {
         "registered": len(records),
@@ -340,6 +347,16 @@ def check_retention(previous, current, accepted=()):
                          "correction to one person, rerun with --accept-losses-for and that researcher ID.")
 
 
+def check_coverage(previous, current):
+    """Refuse to replace known totals with unknown ones by publishing a window that was never searched."""
+    known = {record.get("researcher_id") for record in previous["records"] if record.get("cns_total") is not None}
+    unsearched = sum(record["researcher_id"] in known and record["publication_model"] == "unified-papers"
+                     and record["cns_total"] is None for record in current["records"])
+    if unsearched > 0.01 * len(known):
+        raise ValueError(f"Refusing to publish: {unsearched} researchers were not searched for all of {current['years'][0]}-"
+                         f"{current['years'][-1]}. Refresh the full roster for that window, or write a preview to a new path.")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input", type=Path, default=ROOT / "neuro_stats.json")
@@ -365,12 +382,13 @@ def main(argv=None):
             snapshot = build_snapshot(source, registry, store, args.start_year, args.end_year)
     else:
         snapshot = build_snapshot(source, registry, None, args.start_year, args.end_year)
+    # Protect whatever is being replaced, which is not necessarily the input.
+    previous = source
+    if args.output.exists():
+        with args.output.open(encoding="utf-8") as handle:
+            previous = json.load(handle)
+        check_coverage(previous, snapshot)
     if not args.accept_losses:
-        # Protect whatever is being replaced, which is not necessarily the input.
-        previous = source
-        if args.output.exists() and args.output.resolve() != args.input.resolve():
-            with args.output.open(encoding="utf-8") as handle:
-                previous = json.load(handle)
         check_retention(previous, snapshot, args.accept_losses_for)
     write_json(args.output, snapshot)
     print(f"Published {len(snapshot['records'])} registry-linked records; coverage: {snapshot['coverage']}")

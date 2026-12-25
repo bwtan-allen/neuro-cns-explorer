@@ -140,7 +140,7 @@ def main(argv=None):
             selected.append("--force")
         accepted = [value for researcher_id in args.accept_losses_for for value in ("--accept-losses-for", researcher_id)]
         evidence = Path(DATA) / "publications.sqlite3"
-        sidecar = args.output.with_name(args.output.stem + ".evidence.sqlite3")
+        sidecar = args.output.with_name(args.output.name + ".evidence.sqlite3")
         try:
             with preview_evidence(evidence, sidecar) if preview else contextlib.nullcontext(evidence) as database:
                 common = ["--registry", str(registry), "--database", str(database),

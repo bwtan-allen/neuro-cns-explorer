@@ -347,6 +347,11 @@ def reclassify(profile, result):
     }
 
 
+def runs_to_repair(store, profiles):
+    """People whose saved decisions predate a correction to an article they share with someone else."""
+    return [key for key in store.outdated_runs() if key in profiles and usable_identity(profiles[key])]
+
+
 def cache_current(metadata, profile, start_year, end_year, max_age_days=30):
     if not metadata or not run_is_current(metadata, profile):
         return False
@@ -362,8 +367,10 @@ def cache_current(metadata, profile, start_year, end_year, max_age_days=30):
         return False
     if fetched_at.tzinfo is None:
         return False
-    age = datetime.datetime.now(datetime.timezone.utc) - fetched_at
-    return datetime.timedelta(0) <= age < datetime.timedelta(days=max_age_days)
+    now = datetime.datetime.now(datetime.timezone.utc)
+    if fetched_at.year <= end_year < now.year:  # Searched before that year was over, so its last papers are missing.
+        return False
+    return datetime.timedelta(0) <= now - fetched_at < datetime.timedelta(days=max_age_days)
 
 
 def main(argv=None):
@@ -440,7 +447,7 @@ def main(argv=None):
             if args.reclassify_only:
                 break
             # A correction to a shared article can outdate a decision saved for someone else, so count them again too.
-            pending = [key for key in store.outdated_runs() if key in profiles and usable_identity(profiles[key])]
+            pending = runs_to_repair(store, profiles)
             if not pending:
                 break
         else:

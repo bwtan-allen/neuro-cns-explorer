@@ -422,11 +422,16 @@ class EvidenceAndWindowTests(unittest.TestCase):
         old, new = "0000-0002-1825-0097", "0000-0001-5109-3700"
         namesake = paper("7", last_author_given="Xiaoxi", last_author_affiliations=["Elsewhere"], last_author_orcids=[old])
         override = {"pmid": "7", "decision": "include", "reason": "reviewed", "sources": [SOURCE]}
-        for supported, revoked in (
-                ({"orcid": claim(old, "source-backed", [SOURCE])}, {"orcid": claim(new, "source-backed", [SOURCE])}),
-                ({"paper_overrides": [override]}, {"paper_overrides": []}),
-                ({"paper_overrides": [override]}, {"paper_overrides": [{**override, "decision": "exclude"}]})):
-            with self.subTest(revoked=revoked), EvidenceStore(self.database) as store:
+        original = copy.deepcopy(self.profile)
+        for supported, revoked, reason in (
+                ({"orcid": claim(old, "source-backed", [SOURCE])}, {"orcid": claim(new, "source-backed", [SOURCE])},
+                 "conflicting_last_author_orcid"),
+                ({"paper_overrides": [override]}, {"paper_overrides": []}, "different_full_given_name"),
+                ({"paper_overrides": [override]}, {"paper_overrides": [{**override, "decision": "exclude"}]},
+                 "source_backed_override: reviewed")):
+            with self.subTest(reason=reason), EvidenceStore(self.database) as store:
+                self.profile.update(copy.deepcopy(original))
+                self.assertEqual(unified.identity_decision({**original, **revoked}, namesake)[1], reason)
                 self.profile.update(supported)
                 store.save(self.profile["id"], result(self.profile, [namesake]))
                 counted = build_snapshot(self.source, self.registry, store)
@@ -508,6 +513,9 @@ class EvidenceAndWindowTests(unittest.TestCase):
             store.save(self.profile["id"], result(self.profile, [{**self.papers[0], "retracted": True}]))
             self.assertTrue(store.metadata(other["id"])["shared_evidence_changed"])
             self.assertNotIn("shared_evidence_changed", store.metadata(self.profile["id"]))
+            registry = {**self.registry, "profiles": {**self.registry["profiles"], other["id"]: {**other, "name": "Other Zhuang"}}}
+            with self.assertRaisesRegex(ValueError, "corrected after these people were counted.*Other Zhuang"):
+                build_snapshot(self.source, registry, store)
             store.save(other["id"], result(other, [{**self.papers[0], "retracted": True}]))
             self.assertNotIn("shared_evidence_changed", store.metadata(other["id"]))
 
@@ -527,6 +535,11 @@ class EvidenceAndWindowTests(unittest.TestCase):
         self.assertIn("Janelia Research Campus", issues["unconfirmed_same_name"])
         self.assertIn("no_matched_papers", issues)
         self.assertEqual(row["excluded_publications"][0]["last_author_affiliations"], ["Janelia Research Campus, Ashburn, VA"])
+        with EvidenceStore(self.database, readonly=True) as store:
+            self.profile["affiliations"][0]["institution"] = "Janelia Research Campus"
+            codes = {issue["Code"] for issue in audit_dataset(build_snapshot(self.source, self.registry, store))}
+        self.assertIn("changed_identity_inputs", codes)
+        self.assertFalse(codes & {"unconfirmed_same_name", "no_matched_papers"})
 
     def test_publishing_is_refused_when_one_persons_papers_collapse_behind_gains(self):
         def ledger(**people):
@@ -568,6 +581,33 @@ class EvidenceAndWindowTests(unittest.TestCase):
         self.assertEqual(len(json.loads((root / "published.json").read_text())["records"][0]["publications"]), 9)
         snapshot_main([*arguments, "--accept-losses"])
         self.assertEqual(len(json.loads((root / "published.json").read_text())["records"][0]["publications"]), 4)
+
+    def test_a_window_that_was_never_searched_cannot_replace_known_totals(self):
+        root = Path(self.directory.name)
+        write_json(root / "published.json", self.publish())
+        write_json(root / "registry.json", self.registry)
+        before = (root / "published.json").read_bytes()
+        arguments = ["--input", str(root / "published.json"), "--registry", str(root / "registry.json"),
+                     "--database", str(self.database), "--accept-losses"]
+        for window in (["--end-year", "2021"], ["--start-year", "2021", "--end-year", "2021"]):
+            with self.subTest(window=window), self.assertRaisesRegex(ValueError, "not searched for all of"):
+                snapshot_main([*arguments, *window, "--output", str(root / "published.json")])
+        self.assertEqual((root / "published.json").read_bytes(), before)
+        snapshot_main([*arguments, "--end-year", "2021", "--output", str(root / "preview.json")])
+        self.assertIsNone(json.loads((root / "preview.json").read_text())["records"][0]["cns_total"])
+
+    def test_a_search_made_before_its_last_year_ended_stays_partial(self):
+        saved = {**result(self.profile, self.papers), "fetched_at": "2020-12-10T00:00:00+00:00"}
+        with mock.patch.object(unified.datetime, "datetime", wraps=datetime.datetime) as clock:
+            clock.now.return_value = datetime.datetime(2020, 12, 20, tzinfo=datetime.timezone.utc)
+            self.assertTrue(unified.cache_current(saved, self.profile, 2019, 2020))
+            clock.now.return_value = datetime.datetime(2021, 1, 2, tzinfo=datetime.timezone.utc)
+            self.assertFalse(unified.cache_current(saved, self.profile, 2019, 2020))
+            self.assertTrue(unified.cache_current(saved, self.profile, 2019, 2019))
+        with EvidenceStore(self.database) as store:
+            store.save(self.profile["id"], saved)
+            self.assertTrue(build_snapshot(self.source, self.registry, store)["partial_calendar_year"])
+            self.assertFalse(build_snapshot(self.source, self.registry, store, 2019, 2019)["partial_calendar_year"])
 
     def test_empty_roster_cannot_replace_a_published_snapshot(self):
         with self.assertRaisesRegex(ValueError, "source roster is empty"):

@@ -152,7 +152,7 @@ def load(path, file_version, backend_revision, start_year=None, end_year=None):
                              if record.get("evidence_needs_refresh") or record.get("unresolved_papers")
                              else "No arithmetic flags"),
             "Count_check": ("; ".join(label for code, label in COUNT_CHECKS.items() if code in codes)
-                            if record.get("recall_evidence") else "Not assessed"),
+                            if record.get("recall_evidence") and not record.get("evidence_needs_refresh") else "Not assessed"),
             "Review_notes": " | ".join(flag["Issue"] for flag in flags),
             **{f"CNS_{y}": cby.get(y) for y in years},
             **{f"nonCNS_{y}": nby.get(y) for y in years},
@@ -725,7 +725,7 @@ c3.metric("Conflicting counts", int((f["Count_status"] == "Conflicting counts").
 checked = f["Count_check"].ne("Not assessed")
 c4.metric("Counts to check", int((checked & f["Count_check"].ne("")).sum()) if checked.any() else "n/a",
           help="No matches, unconfirmed papers under the same name at another institution, or a name too common to search "
-               "fully. n/a means that this snapshot predates the check.")
+               "fully. Only people counted with the current method and profile are assessed; n/a means that nobody is yet.")
 incomplete = int(f["Coverage_status"].eq("Incomplete selected window").sum())
 if incomplete:
     st.info(f"{incomplete} selected researchers lack complete "

@@ -237,9 +237,9 @@ class CacheAndRefreshTests(unittest.TestCase):
         self.assertEqual(len(commands), 2)
         for command in commands:
             self.assertEqual(self.option(command, "--database"),
-                             str(root / "preview.evidence.sqlite3.partial" / "preview.evidence.sqlite3"))
-        self.assertEqual((root / "preview.evidence.sqlite3").read_bytes(), b"published evidence")
-        self.assertFalse((root / "preview.evidence.sqlite3.partial").exists())
+                             str(root / "preview.json.evidence.sqlite3.partial" / "preview.json.evidence.sqlite3"))
+        self.assertEqual((root / "preview.json.evidence.sqlite3").read_bytes(), b"published evidence")
+        self.assertFalse((root / "preview.json.evidence.sqlite3.partial").exists())
         for destination in ("ROOT/data/researchers.json", "ROOT/exports/preview.json"):
             with self.subTest(destination=destination), self.assertRaises(SystemExit), mock.patch("sys.stderr"):
                 self.refresh("--limit", "3", "--output", destination)
@@ -253,7 +253,7 @@ class CacheAndRefreshTests(unittest.TestCase):
 
     def test_a_failed_preview_keeps_the_previous_one(self):
         with tempfile.TemporaryDirectory() as elsewhere:
-            previous = Path(elsewhere) / "preview.evidence.sqlite3"
+            previous = Path(elsewhere) / "preview.json.evidence.sqlite3"
             previous.write_bytes(b"previous preview")
             self.failure = subprocess.CalledProcessError(1, "fixture")
             with self.assertRaises(subprocess.CalledProcessError):
@@ -263,7 +263,7 @@ class CacheAndRefreshTests(unittest.TestCase):
 
     def test_two_previews_cannot_share_a_destination(self):
         with tempfile.TemporaryDirectory() as elsewhere:
-            running = Path(elsewhere) / "preview.evidence.sqlite3.partial"
+            running = Path(elsewhere) / "preview.json.evidence.sqlite3.partial"
             running.mkdir()
             with self.assertRaises(SystemExit), mock.patch("sys.stderr"):
                 self.refresh("--limit", "3", "--output", str(Path(elsewhere) / "preview.json"))
@@ -271,7 +271,7 @@ class CacheAndRefreshTests(unittest.TestCase):
 
     def test_relative_preview_path_belongs_to_the_caller_not_the_repository(self):
         with tempfile.TemporaryDirectory() as elsewhere, contextlib.chdir(elsewhere):
-            stale = Path("neuro_stats.evidence.sqlite3")
+            stale = Path("neuro_stats.json.evidence.sqlite3")
             stale.write_bytes(b"earlier preview")
             _, commands = self.refresh("--limit", "3", "--output", "neuro_stats.json")
             self.assertEqual(self.option(commands[1], "--output"), str(Path(elsewhere).resolve() / "neuro_stats.json"))

@@ -167,7 +167,8 @@ def record_issues(record, years):
     if record.get("evidence_needs_refresh"):
         add("Review", "changed_identity_inputs",
             "The counting method or this profile's matching inputs changed after this query; refresh it before relying on the count.")
-    recall = record.get("recall_evidence")
+    # Only a search under today's rules and profile can say what may be missing; others wait for a recount.
+    recall = None if record.get("evidence_needs_refresh") else record.get("recall_evidence")
     if recall:
         elsewhere = recall["unrecorded_institution_papers"]
         if elsewhere >= 3:
@@ -175,7 +176,8 @@ def record_issues(record, years):
             linked = recall["unrecorded_sharing_orcid"]
             same_person = f" {linked} of them share an ORCID with a counted paper." if linked else ""
             add("Review", "unconfirmed_same_name",
-                f"{elsewhere} last-author papers carry this name at an institution that is not in the profile{examples}. "
+                f"{elsewhere} last-author papers carry this name at an institution the profile does not list for those years"
+                f"{examples}. "
                 f"They may belong to another researcher and are not counted.{same_person} "
                 "Record the institution if it is the same person.")
         if not recall["included"]:
