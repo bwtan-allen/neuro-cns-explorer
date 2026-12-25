@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Refresh the registry's unified PubMed evidence and publish the app snapshot.
 
-With data/researchers.json present, all journals and roster groups use the same
-counter. --full forces recounts; --name/--id/--limit allow smaller runs; publication
-windows can be selected explicitly. --legacy-discovery retains the historical
+All journals and roster groups use the same counter. --full forces recounts;
+--name/--id/--limit allow smaller runs. A full-roster run extends the published
+window through the last complete calendar year. A different --output is a preview
+and works on its own copy of the evidence. --legacy-discovery retains the historical
 institution-discovery pipeline. Failed subprocesses stop snapshot publication.
 """
 import argparse
-import os, sys, glob, json, subprocess
+import os, sys, glob, json, shutil, subprocess
 import tempfile
 from collections import defaultdict
 from pathlib import Path
@@ -82,15 +83,39 @@ def main(argv=None):
     parser.add_argument("--limit", type=int, help="Limit a unified recount for a small rollout.")
     parser.add_argument("--start-year", type=int)
     parser.add_argument("--end-year", type=int)
-    parser.add_argument("--output", type=Path, default=Path(ROOT) / "neuro_stats.json")
+    parser.add_argument("--output", type=Path, default=Path(ROOT) / "neuro_stats.json",
+                        help="Another path is a preview: published evidence, snapshot, and exports stay untouched.")
+    parser.add_argument("--accept-losses", action="store_true",
+                        help="After review, publish even though many previously counted papers are gone.")
     args = parser.parse_args(argv)
-    registry = Path(DATA) / "researchers.json"
-    if registry.exists() and not args.legacy_discovery:
-        with (Path(ROOT) / "neuro_stats.json").open(encoding="utf-8") as handle:
-            source = json.load(handle)
-        start_year = args.start_year if args.start_year is not None else source["years"][0]
-        end_year = args.end_year if args.end_year is not None else source["years"][-1]
+    # Subprocesses run from the repository root, so settle a relative path against the caller's directory here.
+    args.output = args.output.resolve()
+    published = (Path(ROOT) / "neuro_stats.json").resolve()
+    preview = args.output != published
+    if not args.legacy_discovery:
+        registry = Path(DATA) / "researchers.json"
+        if not registry.exists():
+            parser.error("data/researchers.json is missing. Restore it, or choose --legacy-discovery explicitly.")
+        from pipeline.unified_recount import last_complete_year
+
+        with published.open(encoding="utf-8") as handle:
+            window = json.load(handle)["years"]
+        partial = bool(args.name or args.ids or args.limit is not None)
+        start_year = args.start_year if args.start_year is not None else window[0]
+        end_year = args.end_year if args.end_year is not None else (
+            window[-1] if partial else max(window[-1], last_complete_year()))
+        if partial and not preview and (start_year, end_year) != (window[0], window[-1]):
+            parser.error("Refreshing selected researchers cannot change the published window, because everyone else "
+                         "would become incomplete. Refresh the full roster, or preview with --output.")
         database = Path(DATA) / "publications.sqlite3"
+        if preview:
+            # Always start from the published evidence; results of an earlier preview must not leak into this one.
+            preview_database = args.output.with_name(args.output.stem + ".evidence.sqlite3")
+            preview_database.parent.mkdir(parents=True, exist_ok=True)
+            preview_database.unlink(missing_ok=True)
+            if database.exists():
+                shutil.copyfile(database, preview_database)
+            database = preview_database
         common = ["--registry", str(registry), "--database", str(database),
                   "--start-year", str(start_year), "--end-year", str(end_year)]
         selected = []
@@ -105,15 +130,15 @@ def main(argv=None):
         log("unified all-journal recount (HHMI and non-HHMI use the same rules)")
         run_module("pipeline.unified_recount", *common, *selected)
         log("publishing registry-linked snapshot")
-        run_module("pipeline.snapshot", *common, "--input", str(Path(ROOT) / "neuro_stats.json"),
-                   "--output", str(args.output))
-        if args.output.resolve() == (Path(ROOT) / "neuro_stats.json").resolve():
+        run_module("pipeline.snapshot", *common, "--input", str(published), "--output", str(args.output),
+                   *(["--accept-losses"] if args.accept_losses else []))
+        if not preview:
             run("make_exports.py")
         log("DONE")
         return 0
     if args.name or args.ids or args.limit is not None or args.start_year is not None or args.end_year is not None:
         parser.error("Selected researchers/windows require the unified registry pipeline, not legacy discovery.")
-    if args.output.resolve() != (Path(ROOT) / "neuro_stats.json").resolve():
+    if preview:
         parser.error("Preview output paths require the unified registry pipeline.")
     import discover
 

@@ -17,6 +17,7 @@ import streamlit as st
 from fixtures import record, snapshot
 from pipeline.snapshot import profile_record, project_snapshot
 from app_runtime import load_backend
+from pipeline.unified_recount import METHOD_VERSION
 
 
 APP = Path(__file__).resolve().parents[1] / "streamlit_app.py"
@@ -109,7 +110,7 @@ def ui_record(number, name=None, institution=None, papers=(), lab_start=2018, so
         "cns_available": True, "publication_model": "unified-papers", "publications": list(papers),
         "excluded_publications": [], "yearly_coverage_explicit": True,
         "count_coverage": {"start_year": 2019, "end_year": 2020},
-        "count_fetched_at": "2021-01-02T00:00:00+00:00", "count_method_version": 3,
+        "count_fetched_at": "2021-01-02T00:00:00+00:00", "count_method_version": METHOD_VERSION,
         "count_policy": {"authorship": "heuristic last-author matches", "dates": "electronic-first"},
         "count_source": "unified_pubmed fixture", "evidence_needs_refresh": False,
     })
@@ -712,6 +713,63 @@ class AppTests(unittest.TestCase):
         self.app.multiselect(key="compare_researcher_ids").set_value([first["researcher_id"]]).run()
         self.assertEqual(len(self.app.get("plotly_chart")), 0)
         self.assertTrue(any("at least two researchers" in item.value for item in self.app.info))
+
+    def test_labels_show_the_id_only_when_name_and_institution_are_ambiguous(self):
+        twins = [ui_record(number, "Same Name", "Same Institute") for number in (1, 2)]
+        self.replace_snapshot(ui_snapshot(*twins, ui_record(3, "Unique Name", "Other Institute")))
+        self.app.radio(key="view").set_value("Researcher detail").run()
+        self.assertEqual(self.app.selectbox(key="researcher_id").options, [
+            *(f"Same Name — Same Institute · {twin['researcher_id']}" for twin in twins), "Unique Name — Other Institute"])
+
+    def test_a_snapshot_without_recall_evidence_does_not_claim_zero_undercounts(self):
+        self.replace_snapshot(ui_snapshot(ui_record(1), ui_record(2)))
+        self.assertEqual(self.metric("Possible undercounts"), "n/a")
+        self.assertEqual(set(self.download("Download filtered CSV")["Recall_note"]), {"Not assessed"})
+        self.app.radio(key="view").set_value("Data quality").run()
+        self.assertFalse(self.app.dataframe[0].value["Review area"].str.startswith("Possible undercount").any())
+
+    def test_counts_from_an_earlier_method_are_announced(self):
+        earlier = ui_record(1)
+        earlier["count_method_version"] = METHOD_VERSION - 1
+        self.replace_snapshot({**ui_snapshot(ui_record(2)), "records": [earlier, *ui_snapshot(ui_record(2))["records"]]})
+        self.assertTrue(any("1 of 2 selected researchers were counted with an earlier method" in item.value for item in self.app.warning))
+
+    def test_an_empty_snapshot_explains_itself(self):
+        self.replace_snapshot(snapshot())
+        self.assertTrue(any("contains no researcher records" in item.value for item in self.app.info))
+
+    def test_possible_undercounts_are_labeled_filterable_and_explained(self):
+        doubtful, complete = ui_record(1), ui_record(2, papers=[ui_paper(201, 2020)])
+        both = "Possible missing institution; No matched papers"
+        for person, elsewhere in ((doubtful, 4), (complete, 0)):
+            person["recall_evidence"] = {
+                "included": len(person["publications"]), "unrecorded_institution_papers": elsewhere,
+                "unrecorded_sharing_orcid": 0,
+                "unrecorded_institutions": ["Former Institute"] if elsewhere else [], "start_year": 2019, "end_year": 2020,
+                "name_searches": [{"query": "fixture name query", "matches": elsewhere, "limit": 40, "used": True}],
+            }
+        self.replace_snapshot(ui_snapshot(doubtful, complete))
+        self.assertEqual(self.metric("Possible undercounts"), "1")
+        exported = self.download("Download filtered CSV").set_index("Researcher_ID")
+        self.assertEqual(exported.loc[doubtful["researcher_id"], "Recall_note"], both)
+        self.assertTrue(pd.isna(exported.loc[complete["researcher_id"], "Recall_note"]))
+        self.app.radio(key="view").set_value("Data quality").run()
+        gaps = self.app.dataframe[0].value.set_index("Review area")["Researchers"]
+        self.assertEqual([gaps[f"Possible undercount: {note}"] for note in ("possible missing institution", "no matched papers")], [1, 1])
+        self.app.radio(key="view").set_value("Table").run()
+        self.app.sidebar.multiselect(key="recall_notes").set_value(["No matched papers"]).run()
+        self.assertEqual(self.app.dataframe[0].value["Name"].tolist(), ["Researcher 1"])
+        self.app.radio(key="view").set_value("Researcher detail").run()
+        self.assertFalse(self.app.exception)
+        self.assertTrue(any("may be too low" in item.value and "Former Institute" in item.value for item in self.app.warning))
+
+    def test_a_paper_counted_for_two_people_is_a_conflict_in_the_main_table(self):
+        shared = ui_paper(501, 2020)
+        self.replace_snapshot(ui_snapshot(ui_record(1, papers=[shared]), ui_record(2, papers=[shared]), ui_record(3)))
+        status = self.download("Download filtered CSV").set_index("Name")["Count_status"]
+        self.assertEqual(status["Researcher 1"], "Conflicting counts")
+        self.assertEqual(status["Researcher 2"], "Conflicting counts")
+        self.assertNotEqual(status["Researcher 3"], "Conflicting counts")
 
     def test_comparison_accepts_four_filtered_researchers(self):
         records = [ui_record(number) for number in range(1, 6)]

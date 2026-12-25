@@ -1,5 +1,6 @@
 import copy
 import datetime
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -10,7 +11,8 @@ from pipeline.data_quality import audit_dataset
 from pipeline.evidence import EvidenceStore
 from pipeline.profiles import claim, matching_fingerprint, migrate
 from pipeline.inst_keywords import keywords_for
-from pipeline.snapshot import build_snapshot, project_snapshot
+from pipeline.snapshot import build_snapshot, check_retention, main as snapshot_main, project_snapshot
+from pipeline.storage import write_json
 from pipeline.taxonomy import classify
 from pipeline import unified_recount as unified
 
@@ -42,6 +44,8 @@ def result(profile, papers):
         decisions.append({**item, "decision": decision, "reason": reason})
     return {
         "researcher_id": profile["id"], "query": unified.query_for(profile, 2019, 2020),
+        "name_searches": [{**search, "matches": len(papers), "used": True}
+                          for search in unified.full_name_searches(profile, 2019, 2020)],
         "start_year": 2019, "end_year": 2020,
         "method_version": unified.METHOD_VERSION, "profile_fingerprint": matching_fingerprint(profile),
         "fetched_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
@@ -84,7 +88,7 @@ class UnifiedTests(unittest.TestCase):
             ("David J", "David X", False), ("Li-Huei", "Li Huei", True),
         ):
             with self.subTest(expected=expected, observed=observed):
-                self.assertEqual(unified.given_matches(expected, observed), matched)
+                self.assertEqual(unified.given_relation(expected, observed) == "matched", matched)
 
     def test_only_source_backed_orcid_bypasses_name_and_affiliation(self):
         self.profile["orcid"] = claim("0000-0002-1825-0097")
@@ -119,6 +123,93 @@ class UnifiedTests(unittest.TestCase):
         self.assertIn('"2019"[dp]:"2020"[dp]', query)
         self.assertNotIn("Science", query)
 
+    def test_comma_separated_institutions_are_searched_by_segment(self):
+        # PubMed affiliation phrases stop at commas, so the whole phrase misses the usual way of writing a UC campus.
+        profile = next(iter(migrate(snapshot(record("Diana Bautista", "University of California, Berkeley")))["profiles"].values()))
+        query = unified.query_for(profile, 2019, 2020)
+        self.assertIn('("University of California"[ad] AND "Berkeley"[ad])', query)
+        self.assertNotIn('"University of California, Berkeley"[ad]', query)
+        bautista = {"last_author_given": "Diana M", "last_author_family": "Bautista"}
+        for address, decision in (
+            ("Department of Molecular and Cell Biology, University of California, Berkeley, CA", "included"),
+            ("Helen Wills Neuroscience Institute, UC Berkeley, Berkeley, CA", "included"),
+            ("University of California, Davis, CA; Berkeley Lab, Berkeley, CA", "unresolved"),
+        ):
+            with self.subTest(address=address):
+                self.assertEqual(unified.decide(profile, paper(last_author_affiliations=[address], **bautista), 2019, 2020)[0],
+                                 decision)
+        split = paper(last_author_affiliations=["Office of the President, University of California", "Berkeley Lab"], **bautista)
+        self.assertEqual(unified.decide(profile, split, 2019, 2020)[0], "unresolved")
+
+    def test_annotated_roster_labels_resolve_to_real_institutions(self):
+        profile = next(iter(migrate(snapshot(record("Hongjun Song", "Penn (←Hopkins)")))["profiles"].values()))
+        terms = unified.affiliation_terms(profile)
+        self.assertIn("University of Pennsylvania", terms)
+        self.assertIn("Johns Hopkins University", terms)
+        self.assertNotIn("Penn (←Hopkins)", terms)
+
+    def test_renamed_and_differently_written_institutions_are_one_institution(self):
+        for label, address in (
+            ("UMass Medical School", "University of Massachusetts Chan Medical School, Worcester, MA"),
+            ("Washington University in St. Louis", "Department of Biology, Washington University, St. Louis, MO"),
+            ("University of Texas Southwestern Medical Center", "Department of Neuroscience, UT Southwestern, Dallas, TX"),
+            ("Massachusetts Institute of Technology", "The Picower Institute for Learning and Memory, MIT, Cambridge, MA"),
+        ):
+            with self.subTest(label=label):
+                self.profile["affiliations"][0]["institution"] = label
+                self.assertEqual(unified.decide(self.profile, paper(last_author_affiliations=[address]), 2019, 2020)[0], "included")
+
+    def test_institution_phrases_match_from_a_word_start(self):
+        for text, term, matched in (
+            ("Center for Learning and Memory", "Emory", False), ("Emory University", "Emory", True),
+            ("Subcellular Structure Unit", "UBC", False), ("UBC, Vancouver", "UBC", True),
+            ("University of California, BerkeleyBerkeley, CA", "University of California, Berkeley", True),
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(unified.mentions(text, term), matched)
+
+    def test_long_ended_affiliation_does_not_confirm_a_later_paper(self):
+        self.profile["affiliations"][0]["end_year"] = 2012
+        self.assertEqual(unified.decide(self.profile, paper(year=2017), 2010, 2020)[0], "included")
+        self.assertEqual(unified.decide(self.profile, paper(year=2018), 2010, 2020)[0], "unresolved")
+
+    def test_short_alias_cannot_accept_what_the_fuller_alias_contradicts(self):
+        self.profile["aliases"] = [{**claim("Richard S. Smith"), "given": "Richard S.", "family": "Smith"},
+                                   {**claim("Richard Smith"), "given": "Richard", "family": "Smith"}]
+        for given, decision in (("Richard S", "included"), ("Richard", "included"), ("Richard J H", "excluded")):
+            with self.subTest(given=given):
+                self.assertEqual(unified.decide(self.profile, paper(last_author_given=given, last_author_family="Smith"),
+                                                2019, 2020)[0], decision)
+        for aliases, observed, matched in (
+            (("David Jeffrey", "David J."), "David James", False), (("David Jeffrey", "David J."), "David J", True),
+            (("S. Thomas", "Stanley Thomas"), "Stephen Thomas", False), (("S. Thomas", "Stanley Thomas"), "S Thomas", True),
+            (("Z. Josh", "Josh"), "Z Josh", True), (("X. William", "X William"), "X William", True),
+        ):
+            with self.subTest(aliases=aliases, observed=observed):
+                relations = unified.alias_relations([{"given": given} for given in aliases], observed)
+                self.assertEqual("matched" in relations, matched)
+
+    def test_full_name_searches_match_the_name_itself_at_any_institution(self):
+        self.profile["aliases"] = [{**claim("Li Ye"), "given": "Li", "family": "Ye"},
+                                   {**claim("Sung Soo Ye"), "given": "Sung Soo", "family": "Ye"}]
+        queries = [search["query"] for search in unified.full_name_searches(self.profile, 2019, 2020)]
+        self.assertEqual(len(queries), 3)
+        self.assertIn('"Ye L*"[LAUT] AND ("Ye Li"[FAU] OR "Ye Li A*"[FAU]', queries[0])
+        self.assertNotIn('"Ye Li*"[FAU]', queries[0])
+        self.assertIn('"Ye Sung Soo"[FAU]', queries[2])
+        self.assertFalse(any("[ad]" in query for query in queries))
+
+    def test_a_common_name_does_not_disable_the_search_for_another_alias(self):
+        self.profile["aliases"] = [{**claim("Herbert Wu"), "given": "Herbert", "family": "Wu"},
+                                   {**claim("Zheng Wu"), "given": "Zheng", "family": "Wu"}]
+        answers = [{"esearchresult": {"count": "2", "idlist": ["1", "2"]}},
+                   {"esearchresult": {"count": "41", "idlist": [str(number) for number in range(40)]}}]
+        with mock.patch.object(unified.pubmed, "call", side_effect=answers):
+            ids, searches = unified.search_full_names(self.profile, 2019, 2020)
+        self.assertEqual(ids, ["1", "2"])
+        self.assertEqual([(search["matches"], search["limit"], search["used"]) for search in searches],
+                         [(2, 40, True), (41, 40, False)])
+
     def test_large_search_splits_and_deduplicates_boundary_papers(self):
         with mock.patch.object(unified.pubmed, "esearch_all", side_effect=[
             unified.pubmed.SearchTooLarge("fixture"), ["1"], ["1", "2"],
@@ -128,13 +219,22 @@ class UnifiedTests(unittest.TestCase):
     def test_retrieval_failure_does_not_return_successful_empty_result(self):
         with mock.patch.object(unified.pubmed, "esearch_all", return_value=["1"]), \
                 mock.patch.object(unified.pubmed, "call", return_value=None):
-            with self.assertRaisesRegex(RuntimeError, "previous evidence"):
+            with self.assertRaisesRegex(RuntimeError, "full-name search failed.*previous evidence"):
                 unified.recount(self.profile, 2019, 2020)
+            with mock.patch.object(unified.pubmed, "esearch_within", return_value=(0, [])):
+                with self.assertRaisesRegex(RuntimeError, "article retrieval failed.*previous evidence"):
+                    unified.recount(self.profile, 2019, 2020)
 
     def test_window_and_profile_changes_invalidate_cache(self):
         metadata = result(self.profile, [])
         self.assertTrue(unified.cache_current(metadata, self.profile, 2019, 2020))
         self.assertFalse(unified.cache_current(metadata, self.profile, 2019, 2021))
+        self.assertTrue(unified.cache_current(metadata, self.profile, 2020, 2020))
+        capped = copy.deepcopy(metadata)
+        capped["name_searches"][0]["used"] = False
+        self.assertTrue(unified.cache_current(capped, self.profile, 2019, 2020))
+        self.assertFalse(unified.cache_current(capped, self.profile, 2020, 2020))
+        self.assertFalse(unified.cache_current({**metadata, "shared_evidence_changed": True}, self.profile, 2019, 2020))
         updated = copy.deepcopy(self.profile)
         updated["affiliations"] = []
         self.assertFalse(unified.cache_current(metadata, updated, 2019, 2020))
@@ -281,6 +381,109 @@ class EvidenceAndWindowTests(unittest.TestCase):
         self.assertIsNone(row["noncns_total"])
         self.assertEqual(row["legacy_counts"]["cns_total"], 0)
         self.assertEqual(row["publication_model"], "unresolved-identity")
+
+    def test_older_method_keeps_its_own_decisions_and_asks_for_a_refresh(self):
+        saved = result(self.profile, [paper("1", publication_types=["Journal Article", "Video-Audio Media"])])
+        saved["method_version"] = unified.METHOD_VERSION - 1
+        saved["papers"][0].update(decision="excluded", reason="excluded_publication_type_or_retraction")
+        with EvidenceStore(self.database) as store:
+            store.save(self.profile["id"], saved)
+            row = build_snapshot(self.source, self.registry, store)["records"][0]
+        self.assertEqual(row["cns_total"], 0)
+        self.assertEqual(row["count_method_version"], unified.METHOD_VERSION - 1)
+        self.assertTrue(row["evidence_needs_refresh"])
+
+    def test_profile_edits_do_not_change_counts_until_the_evidence_is_refreshed(self):
+        with EvidenceStore(self.database) as store:
+            store.save(self.profile["id"], result(self.profile, self.papers))
+            current = build_snapshot(self.source, self.registry, store)["records"][0]
+            self.profile["affiliations"][0]["institution"] = "Stanford University"
+            edited = build_snapshot(self.source, self.registry, store)
+            without_database = build_snapshot({**self.source, "records": [current]}, self.registry)["records"][0]
+            self.profile["aliases"] = []
+            withdrawn = build_snapshot(self.source, self.registry, store)["records"][0]
+        self.assertFalse(current["evidence_needs_refresh"])
+        for row in (edited["records"][0], without_database):
+            self.assertEqual((row["cns_total"], row["noncns_total"]), (1, 3))
+            self.assertTrue(row["evidence_needs_refresh"])
+        self.assertIsNone(withdrawn["cns_total"])
+        self.assertEqual(withdrawn["publication_model"], "unresolved-identity")
+
+    def test_recall_describes_the_whole_search_not_the_published_window(self):
+        self.papers = [self.papers[0]]
+        with EvidenceStore(self.database) as store:
+            store.save(self.profile["id"], result(self.profile, self.papers))
+            narrowed = build_snapshot(self.source, self.registry, store, 2020, 2020)
+        self.assertEqual(narrowed["records"][0]["cns_total"], 0)
+        self.assertEqual(narrowed["records"][0]["recall_evidence"]["included"], 1)
+        self.assertNotIn("no_matched_papers", {issue["Code"] for issue in audit_dataset(narrowed)})
+
+    def test_a_correction_to_a_shared_article_flags_the_other_researchers_run(self):
+        other = {**copy.deepcopy(self.profile), "id": "pi_" + "a" * 32}
+        with EvidenceStore(self.database) as store:
+            for profile in (other, self.profile):
+                store.save(profile["id"], result(profile, [self.papers[0]]))
+            self.assertNotIn("shared_evidence_changed", store.metadata(other["id"]))
+            store.save(self.profile["id"], result(self.profile, [{**self.papers[0], "retracted": True}]))
+            self.assertTrue(store.metadata(other["id"])["shared_evidence_changed"])
+            self.assertNotIn("shared_evidence_changed", store.metadata(self.profile["id"]))
+            store.save(other["id"], result(other, [{**self.papers[0], "retracted": True}]))
+            self.assertNotIn("shared_evidence_changed", store.metadata(other["id"]))
+
+    def test_same_name_papers_from_an_unrecorded_institution_are_reported_not_counted(self):
+        orcid = "0000-0002-1825-0097"
+        self.papers = [paper(str(number), last_author_affiliations=["Janelia Research Campus, Ashburn, VA"],
+                             last_author_orcids=[orcid] if number else []) for number in range(3)]
+        self.papers.append(paper("9", "other", last_author_orcids=[f"https://orcid.org/{orcid}"]))
+        issues = {issue["Code"]: issue["Issue"] for issue in audit_dataset(self.publish())}
+        self.assertIn("2 of them share an ORCID with a counted paper", issues["possible_missing_institution"])
+        self.papers.pop()
+        row = self.publish()["records"][0]
+        self.assertEqual(row["cns_total"], 0)
+        self.assertEqual(row["recall_evidence"]["unrecorded_institutions"], ["Janelia Research Campus"])
+        issues = {issue["Code"]: issue["Issue"] for issue in audit_dataset(self.publish())}
+        self.assertIn("3 eligible last-author papers", issues["possible_missing_institution"])
+        self.assertIn("Janelia Research Campus", issues["possible_missing_institution"])
+        self.assertIn("no_matched_papers", issues)
+        self.assertEqual(row["excluded_publications"][0]["last_author_affiliations"], ["Janelia Research Campus, Ashburn, VA"])
+
+    def test_publishing_is_refused_when_one_persons_papers_collapse_behind_gains(self):
+        def ledger(edited=None, **people):
+            return {"years": [2019, 2020], "records": [
+                {"researcher_id": name, "name": name, "publication_model": "unified-papers",
+                 "profile": {"aliases": ["edited" if name == edited else "original"], "orcid": {}, "affiliations": [], "paper_overrides": []},
+                 "publications": [{"pmid": f"{name}{number}", "year": 2019} for number in numbers]}
+                for name, numbers in people.items()]}
+        before = ledger(large=range(200), small=range(6))
+        check_retention(before, ledger(large=range(1, 260), small=range(6)))
+        with self.assertRaisesRegex(ValueError, "more than half of the papers are gone for small"):
+            check_retention(before, ledger(large=range(260), small=range(2)))
+        with self.assertRaisesRegex(ValueError, "previously counted papers are gone"):
+            check_retention(before, ledger(large=range(150), small=range(6)))
+        few = {f"p{number}": range(1) for number in range(150)}
+        with self.assertRaisesRegex(ValueError, "researchers fell to zero"):
+            check_retention(ledger(large=range(900), **few), ledger(large=range(1100), **{**few, "p1": [], "p2": []}))
+        check_retention(before, ledger(large=range(260), small=[], edited="small"))
+        with self.assertRaisesRegex(ValueError, "more than half of the papers are gone for small"):
+            check_retention(before, ledger(large=range(260)))
+        with self.assertRaisesRegex(ValueError, "added year 2021"):
+            check_retention(before, {**before, "years": [2019, 2020, 2021]})
+
+    def test_retention_protects_the_replaced_snapshot_whatever_the_input_is(self):
+        published = self.publish()
+        root = Path(self.directory.name)
+        many = [{**published["records"][0], "publications": [{**self.papers[0], "pmid": str(number), "match": "fixture"}
+                                                              for number in range(9)]}]
+        write_json(root / "published.json", {**published, "records": many})
+        write_json(root / "input.json", published)
+        write_json(root / "registry.json", self.registry)
+        arguments = ["--input", str(root / "input.json"), "--output", str(root / "published.json"),
+                     "--registry", str(root / "registry.json"), "--database", str(self.database)]
+        with self.assertRaisesRegex(ValueError, "Refusing to publish"):
+            snapshot_main(arguments)
+        self.assertEqual(len(json.loads((root / "published.json").read_text())["records"][0]["publications"]), 9)
+        snapshot_main([*arguments, "--accept-losses"])
+        self.assertEqual(len(json.loads((root / "published.json").read_text())["records"][0]["publications"]), 4)
 
     def test_empty_roster_cannot_replace_a_published_snapshot(self):
         with self.assertRaisesRegex(ValueError, "source roster is empty"):

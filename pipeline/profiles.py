@@ -69,6 +69,8 @@ def source_key(record):
 
 
 def name_parts(name, pubmed_name=None):
+    # Display annotations such as "(d.2017)" are not part of an author's name.
+    name = re.sub(r"\s*\([^)]*\)", "", name)
     parts = name.strip().split()
     candidate = (pubmed_name or name).rsplit(" ", 1)
     if len(candidate) == 2 and re.fullmatch(r"[A-Z]{1,4}", candidate[1]):

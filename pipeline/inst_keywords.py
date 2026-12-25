@@ -6,32 +6,56 @@ identifies the institution WITHOUT collision (e.g. UCSF must NOT match all of
 """
 import re
 
+# Roster labels that abbreviate an institution or annotate a move or a second site. They are listed one by one
+# because the literal label matches no PubMed address, and free-text annotations are not identity evidence.
+ROSTER_LABELS = {
+    "Baylor→Stanford": ("Baylor College of Medicine", "Stanford University"),
+    "Harvard Med (BCH)": ("Harvard", "Boston Children's Hospital"),
+    "Harvard Med (BIDMC)": ("Harvard", "Beth Israel Deaconess Medical Center"),
+    "Harvard Med (Brigham)": ("Harvard", "Brigham and Women's Hospital"),
+    "Harvard Med (MGH)": ("Harvard", "Massachusetts General Hospital"),
+    "Penn (←Hopkins)": ("University of Pennsylvania", "Johns Hopkins University"),
+    "UC Irvine": ("University of California, Irvine",),
+    "UC San Diego": ("University of California, San Diego",),
+    "UCSD (←UTSW)": ("University of California, San Diego", "UT Southwestern Medical Center"),
+}
+
+
+def _uc_campus(city, *acronyms):
+    return [f'University of California, {city}', f'University of California at {city}', f'UC {city}', *acronyms]
+
+
+WASHU = ['Washington University in St. Louis', 'Washington University School of Medicine',
+         'Washington University, St. Louis', 'Washington University in Saint Louis']
+UMASS_CHAN = ['University of Massachusetts Chan Medical School', 'University of Massachusetts Medical School',
+              'UMass Chan', 'UMass Medical School']  # renamed in 2021
+
 # order matters: check longer / more specific substrings first
 INST_MAP = [
-    ("university of california, san francisco", ['University of California, San Francisco', 'UCSF']),
-    ("ucsf", ['UCSF', 'University of California, San Francisco']),
-    ("university of california, san diego", ['University of California, San Diego', 'La Jolla']),
-    ("ucsd", ['University of California, San Diego', 'La Jolla']),
-    ("university of california, los angeles", ['University of California, Los Angeles', 'UCLA']),
-    ("ucla", ['UCLA', 'University of California, Los Angeles']),
-    ("university of california, berkeley", ['University of California, Berkeley']),
-    ("berkeley", ['University of California, Berkeley']),
-    ("university of california, davis", ['University of California, Davis']),
-    ("university of california, irvine", ['University of California, Irvine']),
+    ("university of california, san francisco", _uc_campus('San Francisco', 'UCSF')),
+    ("ucsf", _uc_campus('San Francisco', 'UCSF')),
+    ("university of california, san diego", [*_uc_campus('San Diego', 'UCSD'), 'La Jolla']),
+    ("ucsd", [*_uc_campus('San Diego', 'UCSD'), 'La Jolla']),
+    ("university of california, los angeles", _uc_campus('Los Angeles', 'UCLA')),
+    ("ucla", _uc_campus('Los Angeles', 'UCLA')),
+    ("university of california, berkeley", _uc_campus('Berkeley')),
+    ("berkeley", _uc_campus('Berkeley')),
+    ("university of california, davis", _uc_campus('Davis')),
+    ("university of california, irvine", _uc_campus('Irvine')),
     ("university of california, santa barbara", ['Santa Barbara']),
     ("santa barbara", ['Santa Barbara']),
-    ("university of california, riverside", ['Riverside']),
-    ("california institute of technology", ['California Institute of Technology']),
-    ("caltech", ['California Institute of Technology']),
-    ("washington university in st", ['Washington University in St. Louis', 'Washington University School of Medicine']),
-    ("washu", ['Washington University in St. Louis']),
+    ("university of california, riverside", [*_uc_campus('Riverside'), 'Riverside']),
+    ("california institute of technology", ['California Institute of Technology', 'Caltech']),
+    ("caltech", ['California Institute of Technology', 'Caltech']),
+    ("washington university in st", WASHU),
+    ("washu", WASHU),
     ("university of washington", ['University of Washington']),
     ("stanford", ['Stanford']),
     ("harvard medical school", ['Harvard Medical School']),
     ("harvard university", ['Harvard University']),
     ("harvard", ['Harvard']),
-    ("massachusetts institute of technology", ['Massachusetts Institute of Technology']),
-    ("mit", ['Massachusetts Institute of Technology']),
+    ("massachusetts institute of technology", ['Massachusetts Institute of Technology', 'MIT, Cambridge']),
+    ("mit", ['Massachusetts Institute of Technology', 'MIT, Cambridge']),
     ("rockefeller", ['Rockefeller']),
     ("university of british columbia", ['University of British Columbia', 'UBC']),
     ("ubc", ['University of British Columbia', 'UBC']),
@@ -45,8 +69,8 @@ INST_MAP = [
     ("princeton", ['Princeton']),
     ("yale", ['Yale']),
     ("johns hopkins", ['Johns Hopkins']),
-    ("ut southwestern", ['Southwestern Medical']),
-    ("southwestern medical", ['Southwestern Medical']),
+    ("ut southwestern", ['Southwestern Medical', 'UT Southwestern']),
+    ("southwestern medical", ['Southwestern Medical', 'UT Southwestern']),
     ("baylor college", ['Baylor College of Medicine']),
     ("duke", ['Duke University']),
     ("scripps", ['Scripps Research']),
@@ -90,10 +114,9 @@ INST_MAP = [
     ("fordham", ['Fordham']),
     ("cedars-sinai", ['Cedars-Sinai']),
     ("van andel", ['Van Andel']),
-    ("umass chan", ['UMass Chan', 'Massachusetts Medical']),
-    ("umass medical", ['Massachusetts Medical']),
-    ("university of massachusetts medical school",
-     ['University of Massachusetts Medical School', 'UMass Medical School', 'UMass Chan Medical School']),
+    ("umass chan", UMASS_CHAN),
+    ("umass medical", UMASS_CHAN),
+    ("university of massachusetts medical school", UMASS_CHAN),
     ("massachusetts general", ['Massachusetts General Hospital']),
     ("whitehead", ['Whitehead Institute']),
     ("broad institute", ['Broad Institute']),

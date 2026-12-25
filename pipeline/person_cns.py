@@ -13,7 +13,7 @@ import urllib.request, urllib.parse, json, time, unicodedata, re
 import xml.etree.ElementTree as ET
 
 BASE = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/"
-METHOD_VERSION = 2
+METHOD_VERSION = 3
 START_YEAR, END_YEAR = 2016, 2025
 CP = {'tool': 'neuro-cns-explorer'}
 if os.environ.get('NCBI_API_KEY'):
@@ -30,10 +30,12 @@ JOURNAL_FILTER = ('("Cell"[ta] OR "Nature"[ta] OR "Science"[ta] OR "Neuron"[ta] 
 
 # Non-research publication types to exclude (defeats journalists/news sharing a surname+initial,
 # e.g. Ewen Callaway (Nature News) vs Edward Callaway (neuroscientist)).
+# 'Video-Audio Media' is deliberately absent: PubMed adds it to ordinary research articles that have a
+# video abstract, and to JoVE articles. Standalone media still fail the Journal Article requirement.
 BAD_PUBTYPES = {'news', 'comment', 'editorial', 'biography', 'interview', 'historical article',
                 'portrait', 'newspaper article', 'autobiography', 'address', 'congress',
                 'retraction of publication', 'retracted publication', 'published erratum',
-                'personal narrative', 'video-audio media', 'news release'}
+                'personal narrative', 'news release'}
 
 COMMON_SURNAMES = {
     'wang', 'li', 'zhang', 'liu', 'chen', 'yang', 'huang', 'zhao', 'wu', 'zhou', 'xu', 'sun', 'ma',
@@ -121,6 +123,19 @@ def esearch_all(term):
         rs += len(b)
 
 
+def esearch_within(term, limit):
+    """One request: (match count, IDs), with IDs None when the search matches more than the limit."""
+    j = call("esearch.fcgi", {'db': 'pubmed', 'term': term, 'retmax': str(limit), 'retmode': 'json'}, 'json')
+    if j is None:
+        return None
+    er = j['esearchresult']; ids = er['idlist']; count = int(er['count'])
+    if count > limit:
+        return count, None
+    if len(ids) != count or len(set(ids)) != count:
+        raise RuntimeError("PubMed returned inconsistent search results; recount aborted.")
+    return count, ids
+
+
 def _tier(src):
     s = src.strip().lower()
     if s in CNS:
@@ -142,7 +157,11 @@ def parse_articles(xml, expected_ids):
     for art in root.findall('./PubmedArticle'):
         pmid = art.findtext('.//PMID')
         authors = art.findall('.//Article/AuthorList/Author')
-        last = authors[-1] if authors else None
+        # Like PubMed's own last-author index, skip consortium names that close a byline.
+        people = [author for author in authors if author.findtext('LastName')]
+        last = people[-1] if people else None
+        trailing_groups = [author.findtext('CollectiveName') or ''
+                           for author in authors[authors.index(last) + 1 if last is not None else 0:]]
         given = last.findtext('ForeName') or '' if last is not None else ''
         family = last.findtext('LastName') or '' if last is not None else ''
         initials = last.findtext('Initials') or '' if last is not None else ''
@@ -175,6 +194,7 @@ def parse_articles(xml, expected_ids):
             'last_author': f'{given or initials} {family}'.strip(),
             'last_author_given': given, 'last_author_family': family, 'last_author_initials': initials,
             'last_author_affiliations': affiliations, 'last_author_orcids': orcids,
+            'group_authors_after_last': [name for name in trailing_groups if name],
             'mesh': [node.text or '' for node in art.findall('.//MeshHeading/DescriptorName')],
             'keywords': [''.join(node.itertext()) for node in art.findall('.//KeywordList/Keyword')],
             'url': f'https://pubmed.ncbi.nlm.nih.gov/{pmid}/',

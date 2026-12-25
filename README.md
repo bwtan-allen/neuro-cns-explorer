@@ -1,9 +1,10 @@
 # Neuroscience Publication Explorer
 
 An auditable researcher-discovery app built around **stable researcher IDs,
-source-bearing profiles, and paper-level PubMed evidence**. The original roster
-covers 2016-2025 and combines HHMI profiles, institution-based discovery, early-career
-awards, and manual supplements. It is not a complete or current institutional census.
+source-bearing profiles, and paper-level PubMed evidence**. The roster combines HHMI
+profiles, institution-based discovery, early-career awards, and manual supplements. It is
+not a complete or current institutional census. The default publication window starts in
+2016 and ends with the last complete calendar year at the time of the last full refresh.
 
 **Last author is not necessarily corresponding author. Counts and journal names
 are not measures of researcher quality.** Use this for finding relevant people and
@@ -62,7 +63,7 @@ neuro_stats.json + CSV exports -> Streamlit
 | `pipeline/taxonomy.py` | Versioned topic/method/species-mention rules; never inferred lab-model claims |
 | `pipeline/award_sources.py` | Conservative source corroboration of existing McKnight Scholar claims |
 | `pipeline/data_quality.py` | Read-only arithmetic, identity, coverage, and provenance review flags |
-| `refresh_data.py` | Refresh orchestration; unified pipeline is the default when the registry exists |
+| `refresh_data.py` | Refresh orchestration; legacy discovery runs only when requested explicitly |
 | `exports/` | Source/status-aware CSV exports with stable IDs |
 
 ## What is and is not established
@@ -81,6 +82,7 @@ URL, access date, and the specific fact supported.
 | Career proxy | ORCID employment or first last-author paper; neither proves when an independent lab began |
 | HHMI / award cohort | Historical discovery labels; do not infer current status from the cohort alone |
 | Count of zero | Zero included matches under the recorded query and matching policy, not proof of no publications |
+| `Recall_note` | The count may be too low: nothing matched, papers under the same name list an unrecorded institution, or the name is too common to search fully |
 | Missing count | Unavailable coverage, not zero |
 | Snapshot build date | Assembly date, not the date every underlying claim or paper was refreshed |
 | Source-backed lab model | A separately sourced description of lab/historical research, not a species word found in a paper |
@@ -108,30 +110,48 @@ CNS and non-CNS. Its mutually exclusive paper buckets are:
 **non-CNS = Field + eLife + Other**, derived from the same included PMID list.
 These subsets must not be added to non-CNS again.
 
-Queries use PubMed's last-author index, with explicit initial-prefix expansion so
-`D` does not accidentally omit `DJ`. Name queries are bounded by known institutional
-keywords; source-backed ORCID queries are also supported. The same institutional
-terms are used when examining the last author's own affiliations, not merely a
-co-author's address. Institution moves must be recorded in the registry for recall.
+Each researcher has two searches of PubMed's last-author index, with explicit
+initial-prefix expansion so `D` does not accidentally omit `DJ`:
+
+1. **Known institutions.** Name plus institutional keywords; source-backed ORCID queries
+   are also supported. PubMed's affiliation phrases stop at commas, so
+   `University of California, Berkeley` is searched by segment. Searching for the whole
+   phrase misses most papers from such institutions.
+2. **Full name at any institution**, one search per name: the name alone or followed by a
+   middle name or initial. This finds papers from an institution that the profile lacks.
+   They stay unresolved, and the review queue names the institution so it can be recorded.
+   Many of them belong to namesakes, so they are leads, not evidence. A name that matches
+   more than 20 papers per window year is too common to review; that search is skipped and
+   the skip is reported.
 
 An included identity match requires a full given-name/family-name alias plus a
 known affiliation, a source-backed ORCID matching the last author, or a documented
-paper override. Different full given names are excluded rather than merged.
+paper override. The affiliation must appear within one of the last author's own
+addresses, not a co-author's, and an affiliation that ended more than five years before
+publication does not count. Institution moves must therefore be recorded in the registry
+before their papers are counted. Different full given names are excluded rather than
+merged, and a short alias cannot accept a name that a fuller alias contradicts.
 Given-name components must be compatible and share at least one full component:
 `H. Robert` can match `Howard Robert`, but `H R` alone is insufficient.
 Initial-only or unconfirmed matches stay unresolved. Researchers without a usable
 given-name alias or sourced ORCID are explicitly reported for identity curation,
 not silently assigned zero counts.
 
-The engine prefers electronic publication years, then print/Medline years.
-The Journal Article publication type is required; listed news/editorial,
-correction, retraction, and preprint categories are excluded. **Reviews may be
+The last author is the last *person* in the byline, as in PubMed's own index; a
+consortium name that closes the byline is kept as metadata. The engine prefers
+electronic publication years, then print/Medline years. The Journal Article
+publication type is required; listed news/editorial/comment, correction, retraction,
+and preprint categories are excluded. A `Video-Audio Media` label does not exclude an
+article: PubMed adds it to research papers with a video abstract and to JoVE articles. **Reviews may be
 included when PubMed also indexes them as Journal Article**; this is not a
 primary-research-only classifier. A paper about biological axon retraction is not
 mistaken for a retraction notice.
 
 Each completed query retains its window, policy, method version, profile-input
-fingerprint, and retrieval date. Every parsed article has an inclusion, exclusion,
+fingerprint, and retrieval date. The snapshot uses the decisions saved with each run and
+never decides again: today's rules or profile cannot be applied to a search that did not
+look for the same papers. Counts from an earlier method or profile are marked as needing
+a refresh. So is a run whose shared article was later corrected. Every parsed article has an inclusion, exclusion,
 or unresolved decision with a reason. Publication metadata includes PMID, DOI,
 title, journal, dates, last-author evidence, MeSH/keywords, and source URL.
 Contact email addresses are removed from newly parsed affiliation text.
@@ -256,6 +276,10 @@ appointment is not automatically a lab-independence date. Paper overrides requir
 a PMID, decision, reason, and sources, and do not bypass publication/date
 eligibility rules.
 
+Counts change only after the person is counted again. Use
+`python refresh_data.py --name 'Exact Name'` after editing names, institutions, an ORCID,
+or paper overrides.
+
 A `contributions` entry includes a stable per-profile kebab-case `id`, title in
 `value`, `category`, `year` (or null), `keywords`, `summary`, `attribution`,
 `scope: "career-wide"`, `status`, and `sources`. Cite the primary paper or official
@@ -343,11 +367,25 @@ After approval, refresh the registry roster:
 python refresh_data.py
 python refresh_data.py --full            # force all identified registry entries
 python refresh_data.py --name 'Xiaowei Zhuang'
-python refresh_data.py --start-year 2016 --end-year 2026  # includes a labeled partial 2026
+python refresh_data.py --start-year 2016 --end-year 2026  # in 2026: includes a labeled partial year
+python refresh_data.py --limit 3 --output /tmp/preview.json  # preview on a copy of the evidence
 ```
+
+A full-roster refresh extends the window through the last complete calendar year.
+In January that newest year can still lack a few late-December papers that PubMed is
+indexing; later refreshes add them. A run limited by `--name`, `--id`, or `--limit`
+cannot change the published window, because everyone else would become incomplete.
+Any other `--output` path is a preview and leaves the published files alone.
 
 Recount caches expire after 30 days and invalidate on matching inputs, query
 policy, or method changes. A failed subprocess stops snapshot publication.
+
+Before replacing the snapshot, the pipeline compares counted PMIDs person by person
+and refuses to publish if more than 5% of them are gone, if anyone with at least five
+papers loses more than half, if more than 1% of researchers fall to zero, or if nobody
+has a paper in a newly added year. Totals are not enough: gains elsewhere would hide such
+a loss. Losses that follow an edit to a person's own profile are printed but do not block
+publication. After reviewing any other real correction, publish it with `--accept-losses`.
 Unresolved identities and unsourced profile facts remain visibly outstanding.
 HHMI and non-HHMI researchers use the same unified counter.
 
@@ -389,9 +427,14 @@ The offline suite covers registry identity/provenance invariants, namesakes and
 middle initials, shared journal rules, missing coverage, transactional updates,
 publication windows, source-backed rates, and Streamlit interactions.
 
-GitHub Actions runs these regressions and a scheduled monthly refresh. The
-refresh workflow commits data only after the refresh command succeeds. Review a
-sample before enabling a new matching policy on a scheduled deployment.
+GitHub Actions runs these regressions and a scheduled monthly refresh. The refresh uses
+`--full`, because a 30-day cache outlives a 28-30 day month and would let a scheduled
+run change nothing but the build date. It commits data only after the refresh succeeds
+and the app opens the new snapshot in every view. The push fails if the branch moved
+meanwhile, because the data was built from the earlier code and registry; rerun it.
+
+Merging a new matching policy into the default branch enables it for the next scheduled
+refresh, so review a sample first.
 
 `NCBI_API_KEY` is an optional repository secret for a higher request allowance.
 `NCBI_EMAIL` is optional for the primary PubMed client. Requests are paced and

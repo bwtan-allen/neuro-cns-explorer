@@ -13,7 +13,6 @@ from app_runtime import load_backend
 
 BACKEND = load_backend()
 audit_dataset = BACKEND.data_quality.audit_dataset
-record_issues = BACKEND.data_quality.record_issues
 validate_snapshot = BACKEND.data_quality.validate_snapshot
 contribution_evidence = BACKEND.profiles.contribution_evidence
 normalize = BACKEND.profiles.normalize
@@ -27,6 +26,20 @@ RESEARCH_CONTEXT_COLUMNS = [
     "Contribution_titles", "Contribution_keywords", "Contribution_status",
     "Model_organisms", "Model_organism_status", "Paper_species_mentions",
 ]
+COUNT_COLUMNS = ["CNS_total", "NeuronNatNeuro_total", "eLife_total", "nonCNS_total"]
+# Reasons a count may be too low, most actionable first.
+RECALL_NOTES = {
+    "possible_missing_institution": "Possible missing institution",
+    "no_matched_papers": "No matched papers",
+    "common_name_partial_search": "Common name, partly searched",
+}
+# Fixed, colour-blind-safe colours, so a group looks the same in every view and filter.
+GROUP_COLORS = {
+    "HHMI": "#0072B2", "non-HHMI": "#E69F00", "non-HHMI (low-CNS)": "#56B4E9",
+    "rising-star": "#009E73", "early-career awardee": "#CC79A7", "candidate (career TBD)": "#999999",
+}
+PINNED_NAME = {"Name": st.column_config.TextColumn(pinned=True)}
+TOP_LEGEND = {"orientation": "h", "yanchor": "bottom", "y": 1.02, "xanchor": "left", "x": 0, "title": ""}
 
 
 def search_text(value):
@@ -51,17 +64,20 @@ def selection_key(record, index):
 def load(path, file_version, backend_revision, start_year=None, end_year=None):
     data = project_snapshot(read_snapshot(path, file_version, backend_revision), start_year, end_year)
     issues = audit_dataset(data)
+    flags_by_record = {}
+    for issue in issues:
+        flags_by_record.setdefault(issue["Record"], []).append(issue)
     years = [str(y) for y in data["years"]]
     rows = []
     for index, record in enumerate(data["records"]):
         totals = {key: record.get(f"{key}_total") for key in ("cns", "noncns", "fieldtier", "elife")}
         cby = record.get("cns_by_year", {})
         nby = record.get("noncns_by_year", {})
-        flags = record_issues(record, years)
+        flags = flags_by_record.get(index, [])
+        codes = {flag["Code"] for flag in flags}
         conflicts = any(flag["Severity"] == "Conflict" for flag in flags)
         missing = any(value is None for value in totals.values())
-        identity_review = any(flag["Code"] in ("given_name_mismatch", "identity_match", "unreviewed_identity")
-                              for flag in flags)
+        identity_review = bool(codes & {"given_name_mismatch", "identity_match", "unreviewed_identity"})
         profile = record.get("profile") or {}
         names = [record["name"], record.get("pubmed_name") or ""]
         for alias in profile.get("aliases", []):
@@ -135,6 +151,8 @@ def load(path, file_version, backend_revision, start_year=None, end_year=None):
                              else "Identity review" if identity_review else "Evidence review"
                              if record.get("evidence_needs_refresh") or record.get("unresolved_papers")
                              else "No arithmetic flags"),
+            "Recall_note": ("; ".join(label for code, label in RECALL_NOTES.items() if code in codes)
+                            if record.get("recall_evidence") else "Not assessed"),
             "Review_notes": " | ".join(flag["Issue"] for flag in flags),
             **{f"CNS_{y}": cby.get(y) for y in years},
             **{f"nonCNS_{y}": nby.get(y) for y in years},
@@ -147,7 +165,7 @@ def load(path, file_version, backend_revision, start_year=None, end_year=None):
 
 def csv_bytes(frame):
     exported = frame.drop(columns=["Search_text", "UI_key"], errors="ignore").copy()
-    for column in exported.select_dtypes(include="object"):
+    for column in exported.columns[exported.dtypes == object]:
         exported[column] = exported[column].map(
             lambda value: json.dumps(value, ensure_ascii=False) if isinstance(value, (dict, list)) else value)
     return exported.to_csv(index=False).encode("utf-8")
@@ -171,10 +189,23 @@ def filter_tags(frame, selected, column):
     return frame[frame[column].map(lambda tags: bool(wanted.intersection(tags)))] if selected else frame
 
 
-def researcher_label(key):
-    row = df.loc[df["UI_key"] == key].iloc[0]
-    identity = display_text(row["Researcher_ID"], f"{key} (temporary legacy key)")
-    return f"{row['Name']} — {row['Institution']} · {identity}"
+def researcher_labels(frame):
+    """Readable names; the ID appears only where name and institution do not identify one record."""
+    labels = frame["Name"] + " — " + frame["Institution"]
+    identity = frame["Researcher_ID"].fillna(frame["UI_key"] + " (temporary legacy key)")
+    return dict(zip(frame["UI_key"], labels.where(~labels.duplicated(keep=False), labels + " · " + identity)))
+
+
+def whole_number_ticks(maximum):
+    """Counts are integers, so small axes should not show 0.5 steps."""
+    return {"dtick": 1} if maximum <= 10 else {"tickformat": ",d"}
+
+
+def ranked_bars(frame, value, label, **options):
+    """Horizontal bars, largest on top, tall enough for every label."""
+    fig = px.bar(frame, x=value, y=label, orientation="h", height=max(320, 120 + 24 * len(frame)), **options)
+    fig.update_layout(yaxis={"categoryorder": "total ascending", "title": "", "dtick": 1}, legend=TOP_LEGEND)
+    return fig
 
 
 def retain_choices(key, options, default=()):
@@ -252,9 +283,7 @@ def render_paper_comparison(records, key, included_only=False):
             for index, paper in papers.iterrows()
         ]
         labels = {
-            option: f"{papers.iloc[index]['researcher']} · {display_text(papers.iloc[index]['researcher_id'], 'legacy paper row ' + str(index + 1))} · "
-                    f"PMID {papers.iloc[index]['pmid']} · "
-                    f"{papers.iloc[index]['decision']} · {papers.iloc[index]['title']}"
+            option: f"PMID {papers.iloc[index]['pmid']} · {papers.iloc[index]['decision']} · {papers.iloc[index]['title']}"
             for index, option in enumerate(options)
         }
     retain_choices(key, options)
@@ -281,7 +310,7 @@ def render_paper_comparison(records, key, included_only=False):
             else "n/a" if pd.isna(value) else str(value))
     comparison = comparison.T
     comparison.columns = [f"Paper {index + 1} · PMID {pmid}" for index, pmid in enumerate(selected["pmid"])]
-    st.dataframe(comparison.rename_axis("Metadata"), use_container_width=True)
+    st.dataframe(comparison.rename_axis("Metadata"))
     if included_only and selected["metadata_conflicts"].map(bool).any():
         st.warning("Some saved records disagree on metadata for a selected PMID. The first saved metadata is shown; "
                    "metadata_conflicts lists differing fields. Verify against the linked article.")
@@ -378,8 +407,7 @@ def render_research_context(record, row):
                 st.markdown(f"**{model['value']}** · **Scope:** {model['scope']} · source-backed")
                 if model.get("note"):
                     st.caption(model["note"])
-        st.dataframe(pd.DataFrame(sourced_models), column_config=model_columns,
-                     use_container_width=True, hide_index=True)
+        st.dataframe(pd.DataFrame(sourced_models), column_config=model_columns, hide_index=True)
     elif unreviewed_models:
         st.info("Lab model metadata: unreviewed. The available claims do not establish source-backed lab models.")
     else:
@@ -388,8 +416,7 @@ def render_research_context(record, row):
     if unreviewed_models:
         with st.expander("Unreviewed model claims (not established)"):
             st.warning("These model claims are unreviewed and excluded from model search and filters.")
-            st.dataframe(pd.DataFrame(unreviewed_models), column_config=model_columns,
-                         use_container_width=True, hide_index=True)
+            st.dataframe(pd.DataFrame(unreviewed_models), column_config=model_columns, hide_index=True)
     if models:
         exported = window_columns(pd.DataFrame(models).assign(Researcher_ID=row["Researcher_ID"], Name=row["Name"]))
         st.download_button("Download lab-model claims CSV", csv_bytes(exported),
@@ -454,15 +481,13 @@ def render_profile(record, row):
                     "Accessed": source.get("accessed", ""), "Note": item.get("note", ""),
                 })
         if affiliations:
-            st.dataframe(pd.DataFrame(affiliations), column_config={"URL": st.column_config.LinkColumn("Source")},
-                         use_container_width=True, hide_index=True)
+            st.dataframe(pd.DataFrame(affiliations), column_config={"URL": st.column_config.LinkColumn("Source")}, hide_index=True)
         else:
             st.info("Affiliation history is unknown; no current institution is inferred.")
         evidence = pd.DataFrame(profile_evidence(profile))
         evidence["Value"] = evidence["Value"].map(lambda value: "unknown" if pd.isna(value) else str(value))
         st.markdown("**Claim provenance — identity, aliases, ORCID, career, HHMI, awards, lab models and contributions**")
-        st.dataframe(evidence, column_config={"URL": st.column_config.LinkColumn("Source URL")},
-                     use_container_width=True, hide_index=True)
+        st.dataframe(evidence, column_config={"URL": st.column_config.LinkColumn("Source URL")}, hide_index=True)
         exported = window_columns(evidence.assign(Researcher_ID=row["Researcher_ID"], Name=row["Name"]))
         st.download_button("Download profile source claims CSV", csv_bytes(exported),
                            f"profile_sources_{row['Researcher_ID']}_{PERIOD}.csv", "text/csv")
@@ -486,8 +511,8 @@ def render_evidence(record, row):
         st.warning("Legacy aggregate counts: any attached CNS/field/eLife evidence may not explain the separately "
                    "collected non-CNS totals. It is not a unified all-journal paper inventory.")
     if record.get("evidence_needs_refresh"):
-        st.warning("Evidence needs refresh: identity/alias matching inputs changed after this saved query. "
-                   "No refresh is performed by this read-only app.")
+        st.warning("Evidence needs refresh: the counting method or this profile's names/institutions changed after this "
+                   "saved query. No refresh is performed by this read-only app.")
     if record.get("count_policy"):
         with st.expander("Saved count policy"):
             if isinstance(record["count_policy"], (dict, list)):
@@ -503,12 +528,12 @@ def render_evidence(record, row):
             selected = papers[papers["decision"].eq("included") if decision == "included"
                               else ~papers["decision"].eq("included")]
         if not selected.empty:
-            columns = ["year", "pmid", "journal", "tier", "title", "publication_types", "last_author", "decision", "reason",
-                       "given_name_warning", "topics", "methods", "species_mentions", "species_evidence", "species_notes",
+            columns = ["year", "pmid", "journal", "tier", "title", "publication_types", "last_author",
+                       "last_author_affiliations", "group_authors_after_last", "decision", "reason", "given_name_warning",
+                       "topics", "methods", "species_mentions", "species_evidence", "species_notes",
                        "tag_source", "tag_evidence", "tag_method_version", "doi", "url"]
             st.dataframe(selected.reindex(columns=columns),
-                         column_config={"url": st.column_config.LinkColumn("PubMed / source")},
-                         use_container_width=True, hide_index=True)
+                         column_config={"url": st.column_config.LinkColumn("PubMed / source")}, hide_index=True)
             if selected["year"].isna().any():
                 st.caption("Undated review candidates remain visible because they cannot be assigned to a publication "
                            "window. They are not counted as publications in this or any year.")
@@ -530,6 +555,11 @@ def render_evidence(record, row):
         with st.expander("Exact recount query"):
             st.caption("This is the saved source query and its original coverage, not a fresh query for the selected window.")
             st.code(record["count_query"])
+            for search in (record.get("recall_evidence") or {}).get("name_searches", []):
+                st.caption(f"Full-name search at any institution: {search['matches']:,} papers, "
+                           + ("reviewed together with the query above." if search["used"] else
+                              f"not used because it exceeds the review limit of {search['limit']}."))
+                st.code(search["query"])
         st.link_button("Open recount query in PubMed",
                        "https://pubmed.ncbi.nlm.nih.gov/?" + urlencode({"term": record["count_query"]}))
 
@@ -614,6 +644,7 @@ with st.expander("Methodology and limitations"):
 if df.empty:
     st.info("The snapshot contains no researcher records.")
     st.stop()
+LABELS = researcher_labels(df)
 
 st.sidebar.header("Filters")
 groups = st.sidebar.multiselect("Group", sorted(df["Group"].unique()), default=sorted(df["Group"].unique()), key="groups")
@@ -655,6 +686,11 @@ min_cns = st.sidebar.slider("Min CNS total", 0, max(1, maximum), 0, key="min_cns
 min_cns_years = st.sidebar.slider("Min CNS years covered", 0, N_YEARS, 0, key="min_cns_years")
 max_lab_age = st.sidebar.slider(f"Max career age / proxy as of {CAREER_YEAR} (0 = ignore)", 0, 25, 0, key="max_lab_age")
 statuses = st.sidebar.multiselect("Count status", sorted(df["Count_status"].unique()), key="count_statuses")
+recall_options = [note for note in RECALL_NOTES.values() if df["Recall_note"].str.contains(note, regex=False).any()]
+retain_choices("recall_notes", recall_options)
+recall_notes = st.sidebar.multiselect("Possible undercount", recall_options, key="recall_notes",
+                                      help="Counts that may be too low, judged on the whole saved search rather than "
+                                           "the selected years.")
 core_only = st.sidebar.checkbox("Only 'core' neuroscience labels", value=False, key="core_only")
 
 f = df[df["Group"].isin(groups)].copy()
@@ -676,6 +712,8 @@ if max_lab_age:
     f = f[f["Lab_age"].notna() & f["Lab_age"].between(0, max_lab_age)]
 if statuses:
     f = f[f["Count_status"].isin(statuses)]
+if recall_notes:
+    f = f[f["Recall_note"].map(lambda notes: any(note in notes for note in recall_notes))]
 if core_only:
     f = f[f["Neuro_confidence"].str.startswith("core", na=False)]
 
@@ -683,11 +721,20 @@ c1, c2, c3, c4 = st.columns(4)
 c1.metric("Researchers", len(f))
 c2.metric("Award/cohort labels", int((f["N_awards"] > 0).sum()))
 c3.metric("Conflicting counts", int((f["Count_status"] == "Conflicting counts").sum()))
-c4.metric("Missing non-CNS", int(f["nonCNS_total"].isna().sum()))
-if f["Coverage_status"].eq("Incomplete selected window").any():
-    st.info(f"{int(f['Coverage_status'].eq('Incomplete selected window').sum())} selected researchers lack complete "
+recall_assessed = f["Recall_note"].ne("Not assessed")
+c4.metric("Possible undercounts",
+          int((recall_assessed & f["Recall_note"].ne("")).sum()) if recall_assessed.any() else "n/a",
+          help="Zero matches, papers under the same name at an unrecorded institution, or a name too common to search "
+               "fully. n/a means that this snapshot predates the check.")
+incomplete = int(f["Coverage_status"].eq("Incomplete selected window").sum())
+if incomplete:
+    st.info(f"{incomplete} selected researchers lack complete "
             f"count coverage for {PERIOD}. Window totals and rates with missing years are n/a, not zero; "
             "available annual values are retained with gaps.")
+outdated = int(f["Evidence_needs_refresh"].sum())
+if outdated:
+    st.warning(f"{outdated} of {len(f)} selected researchers were counted with an earlier method or an earlier version of "
+               "their profile. Their counts can change at the next refresh.")
 if f["Publication_model"].eq("legacy-aggregates").any():
     st.caption(f"{int(f['Publication_model'].eq('legacy-aggregates').sum())} selected records use legacy aggregates, "
                "not unified all-journal paper evidence. Source and identity review status remain visible.")
@@ -709,14 +756,13 @@ if f.empty:
 if view == "Table":
     sort_col = st.selectbox("Sort by", ["CNS_total", "nonCNS_total", "CNS_years_covered", "Name"])
     show = f.sort_values(sort_col, ascending=(sort_col == "Name"), na_position="last")
-    columns = ["Name", "Researcher_ID", "Group", "Institution", "Institution_status", "Identity_status",
-               "Field", *RESEARCH_CONTEXT_COLUMNS, "Topics", "Methods", "Awards", "CNS_total", "NeuronNatNeuro_total",
-               "eLife_total", "nonCNS_total", "Count_status", "CNS_gap_years", "Career_stage",
-               "Lab_start_year", "Lab_start_status", "Faculty_appointment_year", "Faculty_appointment_status",
-               "Lab_age", "Lab_age_source", "Publication_model",
-               "Annual_coverage", "Count_source"]
-    st.dataframe(show[columns], use_container_width=True, height=560)
-    st.caption("No arithmetic flags does not mean verified. Open Data quality for review notes and missing provenance.")
+    columns = ["Name", "Institution", "Group", *COUNT_COLUMNS, "Recall_note", "CNS_gap_years", "Field", "Awards",
+               "Career_stage", *RESEARCH_CONTEXT_COLUMNS, "Topics", "Methods", "Count_status", "Identity_status",
+               "Institution_status", "Lab_start_year", "Lab_start_status", "Faculty_appointment_year",
+               "Faculty_appointment_status", "Lab_age", "Lab_age_source", "Publication_model",
+               "Annual_coverage", "Count_source", "Researcher_ID"]
+    st.dataframe(show[columns], height=560, hide_index=True, column_config=PINNED_NAME)
+    st.caption("Recall_note marks counts that may be too low. No arithmetic flags does not mean verified. Open Data quality for review notes and missing provenance.")
     st.download_button("Download filtered CSV", csv_bytes(show), f"filtered_neuro_stats_{PERIOD}.csv", "text/csv")
 
 elif view == "Rankings":
@@ -728,12 +774,12 @@ elif view == "Rankings":
     if ranked.empty:
         st.info("This metric is unavailable for the current selection.")
     else:
-        ranked = ranked.assign(Researcher=ranked["UI_key"].map(researcher_label))
-        fig = px.bar(ranked, x=metric, y="Researcher", color="Group", orientation="h",
-                     hover_data=["Institution", "Field", "Count_status", "Publication_model", "Annual_coverage"],
-                     height=max(400, 22 * len(ranked)))
-        fig.update_layout(yaxis={"categoryorder": "total ascending"}, legend_title="")
-        st.plotly_chart(fig, use_container_width=True)
+        ranked = ranked.assign(Researcher=ranked["UI_key"].map(LABELS))
+        fig = ranked_bars(ranked, metric, "Researcher", color="Group", color_discrete_map=GROUP_COLORS,
+                          hover_data=["Field", "Recall_note", "Count_status", "Publication_model", "Annual_coverage"])
+        if metric in COUNT_COLUMNS:
+            fig.update_xaxes(**whole_number_ticks(ranked[metric].max()))
+        st.plotly_chart(fig)
     st.subheader("Affiliation-label summary")
     st.caption("Labels may be historical, combined, or aliases; these are not complete institutional publication totals. "
                "Records without a complete CNS count are omitted, not zero-filled.")
@@ -741,15 +787,16 @@ elif view == "Rankings":
                 .agg(researchers=("Name", "count"), CNS_total=("CNS_total", "sum"))
                 .reset_index().sort_values("CNS_total", ascending=False))
     if not inst_sum.empty:
-        st.plotly_chart(px.bar(inst_sum, x="Institution", y="CNS_total", hover_data=["researchers"], height=420),
-                        use_container_width=True)
+        if len(inst_sum) > topn:
+            st.caption(f"Showing the {topn} largest of {len(inst_sum)} labels; change this with Show top N.")
+        st.plotly_chart(ranked_bars(inst_sum.head(topn), "CNS_total", "Institution", hover_data=["researchers"]))
 
 elif view == "Researcher detail":
     options = f.sort_values(["Name", "UI_key"])["UI_key"].tolist()
     previous = st.session_state.get("researcher_id")
     if previous not in options:
         st.session_state.pop("researcher_id", None)
-    chosen = st.selectbox("Researcher", options, key="researcher_id", format_func=researcher_label,
+    chosen = st.selectbox("Researcher", options, key="researcher_id", format_func=LABELS.get,
                           index=options.index(previous) if previous in options else 0)
     row = f.loc[f["UI_key"] == chosen].iloc[0]
     record = records_by_key[chosen]
@@ -761,20 +808,25 @@ elif view == "Researcher detail":
                                   ["CNS", "Neuron + Nat Neurosci", "eLife", "non-CNS (includes subsets)"],
                                   ["CNS_total", "NeuronNatNeuro_total", "eLife_total", "nonCNS_total"]):
         column.metric(label, display_count(row[key]))
+    recall = [issue["Issue"] for issue in issue_rows if issue["Record"] == row.name and issue["Code"] in RECALL_NOTES]
+    if recall:
+        st.warning("These counts may be too low. " + " ".join(recall))
     fig = go.Figure()
     for prefix, label, color in (("CNS", "CNS", "#d62728"), ("field", "Neuron + Nat Neurosci", "#9467bd"),
                                  ("elife", "eLife", "#2ca02c"), ("nonCNS", "non-CNS (includes subsets)", "#c7c7c7")):
         values = [None if pd.isna(row[f"{prefix}_{y}"]) else int(row[f"{prefix}_{y}"]) for y in YEARS]
         fig.add_bar(x=YEARS, y=values, name=label, marker_color=color)
-    fig.update_layout(barmode="group", height=440, xaxis_title="Year", yaxis_title="Matched last-author papers")
-    st.plotly_chart(fig, use_container_width=True)
+    peak = max((value for trace in fig.data for value in trace.y if value is not None), default=0)
+    fig.update_layout(barmode="group", height=440, legend=TOP_LEGEND, xaxis={"type": "category", "title": "Year"},
+                      yaxis={"title": "Matched last-author papers", "rangemode": "tozero", **whole_number_ticks(peak)})
+    st.plotly_chart(fig)
     st.caption(f"Years without a matched CNS paper: {row['CNS_gap_years']}. "
                "Non-CNS includes the two specialist-journal series and other journals; do not add all four series. "
                "Empty bars represent n/a, not zero.")
     render_profile(record, row)
-    flags = record_issues(record, YEARS)
+    flags = [issue for issue in issue_rows if issue["Record"] == row.name]
     if flags:
-        st.dataframe(pd.DataFrame(flags), use_container_width=True, hide_index=True)
+        st.dataframe(pd.DataFrame(flags)[["Severity", "Code", "Issue"]], hide_index=True)
     render_evidence(record, row)
 
 elif view == "Compare":
@@ -785,7 +837,7 @@ elif view == "Compare":
     options = f.sort_values(["Name", "UI_key"])["UI_key"].tolist()
     retain_choices("compare_researcher_ids", options, options[:2])
     chosen = st.multiselect("Researchers to compare (2–4)", options, key="compare_researcher_ids",
-                            format_func=researcher_label, max_selections=4)
+                            format_func=LABELS.get, max_selections=4)
     if len(chosen) < 2:
         st.info("Select at least two researchers from the filtered cohort to compare; relax filters if needed.")
     else:
@@ -803,14 +855,13 @@ elif view == "Compare":
                        "and rates are n/a; known annual points are preserved without connecting across missing years.")
         if comparison["Evidence_needs_refresh"].any():
             st.warning("Some saved evidence predates profile matching changes and needs refresh; the app does not fetch updates.")
-        columns = ["Name", "Researcher_ID", "Institution", "Institution_status", "Identity_status", "Publication_model",
-                   *RESEARCH_CONTEXT_COLUMNS,
-                   "CNS_total", "nonCNS_total", "NeuronNatNeuro_total", "eLife_total",
+        columns = ["Name", "Institution", *COUNT_COLUMNS, "Recall_note",
                    "CNS_avg_per_yr", "nonCNS_avg_per_yr", "CNS_per_active_year", "Active_years_in_window",
+                   *RESEARCH_CONTEXT_COLUMNS, "Institution_status", "Identity_status", "Publication_model",
                    "Lab_start_year", "Lab_start_status", "Faculty_appointment_year", "Faculty_appointment_status",
                    "Annual_coverage", "Source_coverage",
-                   "Count_fetched_at", "Count_status", "Evidence_needs_refresh", "Unresolved_papers"]
-        st.dataframe(comparison[columns], use_container_width=True, hide_index=True)
+                   "Count_fetched_at", "Count_status", "Evidence_needs_refresh", "Unresolved_papers", "Researcher_ID"]
+        st.dataframe(comparison[columns], hide_index=True, column_config=PINNED_NAME)
         st.caption(f"Window rates divide by {N_YEARS} selected publication years; partial years are not annualized. "
                    "CNS_per_active_year is n/a without a source-backed independent-lab start. "
                    "Neuron/Nature Neuroscience and eLife are already included in non-CNS.")
@@ -820,20 +871,23 @@ elif view == "Compare":
                           horizontal=True, key="compare_metric")
         prefixes = {"CNS": "CNS", "non-CNS": "nonCNS", "Neuron + Nat Neurosci": "field", "eLife": "elife"}
         annual_rows = []
+        peak = 0
         fig = go.Figure()
-        for key, row in comparison.iterrows():
+        for color, (key, row) in zip(("#E69F00", "#56B4E9", "#009E73", "#CC79A7"), comparison.iterrows()):
             values = [None if pd.isna(row[f"{prefixes[metric]}_{year}"]) else int(row[f"{prefixes[metric]}_{year}"])
                       for year in YEARS]
-            fig.add_scatter(x=YEARS, y=values, mode="lines+markers", name=researcher_label(key), connectgaps=False)
+            fig.add_scatter(x=YEARS, y=values, mode="lines+markers", name=LABELS[key], connectgaps=False,
+                            line_color=color)
+            peak = max([peak, *(value for value in values if value is not None)])
             for year in YEARS:
                 annual_rows.append({
                     "Researcher_ID": row["Researcher_ID"], "Name": row["Name"], "Year": int(year),
                     **{label: row[f"{prefix}_{year}"] for label, prefix in prefixes.items()},
                     "Publication_model": row["Publication_model"], "Identity_status": row["Identity_status"],
                 })
-        fig.update_layout(height=430, xaxis_title="Selected publication year",
-                          yaxis_title=f"{metric} last-author matches", xaxis={"type": "category"})
-        st.plotly_chart(fig, use_container_width=True)
+        fig.update_layout(height=460, legend=TOP_LEGEND, xaxis={"type": "category", "title": "Selected publication year"},
+                          yaxis={"title": f"{metric} last-author matches", **whole_number_ticks(peak)})
+        st.plotly_chart(fig)
         st.download_button("Download comparison annual trajectories CSV", csv_bytes(window_columns(pd.DataFrame(annual_rows))),
                            f"comparison_annual_{PERIOD}.csv", "text/csv")
         st.markdown("**Paper-level comparison**")
@@ -847,15 +901,18 @@ elif view == "CNS vs non-CNS":
     if scatter.empty:
         st.info("No selected researchers have both CNS and non-CNS counts.")
     else:
-        scatter["Marker_size"] = scatter["CNS_total"].clip(lower=1)
         fig = px.scatter(scatter, x="nonCNS_total", y="CNS_total", color="Group", hover_name="Name",
-                         hover_data=["Researcher_ID", "Institution", "Field", "Count_status", "Publication_model",
-                                     "Annual_coverage"], size="Marker_size", size_max=22, height=560)
-        fig.add_hline(y=N_YEARS / 2, line_dash="dot", annotation_text="0.5 CNS/yr")
-        fig.add_hline(y=N_YEARS, line_dash="dot", annotation_text="1 CNS/yr")
-        fig.update_layout(xaxis_title=f"non-CNS last-author matches ({PERIOD})",
-                          yaxis_title=f"CNS last-author matches ({PERIOD})")
-        st.plotly_chart(fig, use_container_width=True)
+                         color_discrete_map=GROUP_COLORS, opacity=0.8, height=620,
+                         hover_data=["Institution", "Field", "Recall_note", "Count_status", "Publication_model",
+                                     "Annual_coverage", "Researcher_ID"])
+        fig.update_traces(marker_size=9)
+        for rate in (0.5, 1):
+            fig.add_hline(y=N_YEARS * rate, line_dash="dot", line_color="gray", annotation_text=f"{rate} CNS/yr",
+                          annotation_font_color="gray")
+        fig.update_layout(legend=TOP_LEGEND, xaxis_title=f"non-CNS last-author matches ({PERIOD})",
+                          yaxis={"title": f"CNS last-author matches ({PERIOD})",
+                                 **whole_number_ticks(scatter["CNS_total"].max())})
+        st.plotly_chart(fig)
     st.caption(f"Excluded {len(f) - len(scatter)} records with missing counts. Zero-CNS records remain visible. "
                "Conflicting records are labeled in the hover; exclude them using Count status.")
 
@@ -873,23 +930,25 @@ elif view == "Rising stars":
         age_mask |= rs["Lab_age"].isna()
     rs = rs[age_mask].sort_values(["Lab_age", "CNS_total"], ascending=[True, False], na_position="last")
     st.metric("Candidates / awardees shown", len(rs))
-    columns = ["Name", "Researcher_ID", "Institution", "Institution_status", "Awards", "Lab_start_year", "Lab_start_status",
-               "Faculty_appointment_year", "Faculty_appointment_status",
-               "ORCID_employment_year", "First_senior_paper", "Lab_age", "Lab_age_source", "CNS_total", "nonCNS_total",
-               "Career_stage", "Count_status", "Identity_status", "Publication_model", "Annual_coverage",
-               *RESEARCH_CONTEXT_COLUMNS, "Topics", "Methods"]
-    st.dataframe(rs[columns], use_container_width=True, height=460)
+    columns = ["Name", "Institution", "Awards", *COUNT_COLUMNS, "Recall_note", "Lab_age", "Lab_age_source",
+               "Career_stage", "Lab_start_year", "Lab_start_status", "Faculty_appointment_year", "Faculty_appointment_status",
+               "ORCID_employment_year", "First_senior_paper", *RESEARCH_CONTEXT_COLUMNS, "Topics", "Methods",
+               "Count_status", "Identity_status", "Institution_status", "Publication_model", "Annual_coverage", "Researcher_ID"]
+    st.dataframe(rs[columns], height=460, hide_index=True, column_config=PINNED_NAME)
     plot = rs.copy()
     plot["Start"] = CAREER_YEAR - pd.to_numeric(plot["Lab_age"])
     plot["Date_basis"] = plot["Lab_start_verified"].map({True: "Source-backed lab start", False: "Unverified career proxy"})
     plot = plot.dropna(subset=["Start", "CNS_total"])
     if not plot.empty:
-        fig = px.scatter(plot, x="Start", y="CNS_total", color="Institution", symbol="Date_basis",
-                         hover_name="Name", height=460,
-                         hover_data=["Researcher_ID", "Awards", "Career_stage", "Count_status", "Lab_age_source"],
+        fig = px.scatter(plot, x="Start", y="CNS_total", color="Group", symbol="Date_basis",
+                         color_discrete_map=GROUP_COLORS, opacity=0.8, hover_name="Name", height=500,
+                         hover_data=["Institution", "Awards", "Career_stage", "Recall_note", "Count_status",
+                                     "Lab_age_source", "Researcher_ID"],
                          labels={"Start": "Sourced independent-lab start / unverified career proxy",
                                  "CNS_total": f"CNS matches ({PERIOD})"})
-        st.plotly_chart(fig, use_container_width=True)
+        fig.update_traces(marker_size=9)
+        fig.update_layout(legend=TOP_LEGEND, xaxis={"tickformat": "d"}, yaxis=whole_number_ticks(plot["CNS_total"].max()))
+        st.plotly_chart(fig)
     st.caption(f"{len(rs) - len(plot)} candidates lack a dated career claim/proxy or a complete CNS count and are "
                "not plotted; they remain in the table.")
     st.download_button("Download rising stars / awardees CSV", csv_bytes(rs), f"rising_stars_awardees_{PERIOD}.csv", "text/csv")
@@ -938,10 +997,15 @@ elif view == "Data quality":
         {"Review area": "Lab model metadata unknown", "Researchers": int(f["Model_organism_status"].eq("unknown").sum())},
         {"Review area": "Lab model profiles with only unreviewed claims", "Researchers": int(f["Model_organism_status"].eq("unreviewed").sum())},
         {"Review area": "Legacy, not unified paper evidence", "Researchers": int(f["Publication_model"].ne("unified-papers").sum())},
-        {"Review area": "Evidence needs refresh after profile edits", "Researchers": int(f["Evidence_needs_refresh"].sum())},
+        {"Review area": "Evidence needs refresh after a method or profile change", "Researchers": int(f["Evidence_needs_refresh"].sum())},
         {"Review area": "Unresolved candidate papers", "Researchers": int(f["Unresolved_papers"].gt(0).sum())},
+        *({"Review area": f"Possible undercount: {note.lower()}",
+           "Researchers": int(f["Recall_note"].str.contains(note, regex=False).sum())}
+          for note in RECALL_NOTES.values() if recall_assessed.any()),
     ])
-    st.dataframe(gaps, use_container_width=True, hide_index=True)
+    st.dataframe(gaps, hide_index=True)
+    if not recall_assessed.any():
+        st.caption("Possible undercounts are not assessed in this snapshot; they appear after the next refresh.")
     issues = pd.DataFrame(issue_rows, columns=["Record", "Name", "Institution", "Severity", "Code", "Issue"])
     issues = issues[issues["Record"].isin(f.index)]
     issues.insert(1, "Researcher_ID", issues["Record"].map(df["Researcher_ID"]))
@@ -952,6 +1016,6 @@ elif view == "Data quality":
     severities = st.multiselect("Issue severity", ["Conflict", "Missing", "Review"],
                                default=["Conflict", "Missing", "Review"], key="issue_severity")
     show = issues[issues["Severity"].isin(severities)].drop(columns=["Record"])
-    st.dataframe(show, use_container_width=True, hide_index=True, height=480)
+    st.dataframe(show, hide_index=True, height=480)
     st.download_button("Download selected review flags", csv_bytes(window_columns(show)),
                        f"data_quality_review_{PERIOD}.csv", "text/csv")

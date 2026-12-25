@@ -32,6 +32,7 @@ class ProfileTests(unittest.TestCase):
         self.assertEqual(name_parts("Josefina del Marmol"), ("Josefina", "del Marmol"))
         self.assertEqual(name_parts("Bianca Jones Marlin", "Jones Marlin B"), ("Bianca", "Jones Marlin"))
         self.assertEqual(name_parts("Lee A"), ("", "Lee"))
+        self.assertEqual(name_parts("Ben Barres (d.2017)"), ("Ben", "Barres"))
 
     def test_renaming_preserves_id_and_audit_history(self):
         updated = apply_updates(self.registry, [{

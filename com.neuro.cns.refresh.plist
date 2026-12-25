@@ -9,6 +9,8 @@
     <array>
         <string>/usr/bin/python3</string>
         <string>/Users/bwtan/Desktop/Interview2026/neuro_cns_explorer/refresh_data.py</string>
+        <!-- The recount cache can outlive a short month; --full guarantees a real refresh. -->
+        <string>--full</string>
     </array>
 
     <key>WorkingDirectory</key>

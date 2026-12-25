@@ -16,13 +16,13 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 330         # generous; incremental runs are much shorter
+    timeout-minutes: 330         # generous; a full recount normally takes well under an hour
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.11"
 
@@ -37,13 +37,19 @@ jobs:
           # Optional but strongly recommended: raises PubMed limit 3->10 req/s.
           # Add it under Settings > Secrets and variables > Actions > New repository secret.
           NCBI_API_KEY: ${{ secrets.NCBI_API_KEY }}
-        run: python refresh_data.py
+        # --full: the 30-day recount cache outlives a 28-30 day month, so a cached run could refresh nothing.
+        run: python refresh_data.py --full
+
+      # Pushes made with GITHUB_TOKEN do not start the tests workflow, so check the new data here.
+      - name: Check the refreshed snapshot in the app
+        run: python -m unittest discover -s tests -p "test_published_snapshot.py"
 
       - name: Commit refreshed data
+        # The push deliberately fails if the branch moved: this data was built from the checked-out code and registry.
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add neuro_stats.json data/ exports/ 2>/dev/null || true
+          git add neuro_stats.json data/publications.sqlite3 exports
           if git diff --cached --quiet; then
             echo "No data changes to commit."
           else

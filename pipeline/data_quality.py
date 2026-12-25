@@ -165,7 +165,27 @@ def record_issues(record, years):
                 f"Contribution evidence needs follow-up: {review['reason']}" if review else
                 "Selected scientific contributions have not yet been source-curated; this is not absence of contributions.")
     if record.get("evidence_needs_refresh"):
-        add("Review", "changed_identity_inputs", "Profile matching inputs changed after this query; refresh to cover new aliases.")
+        add("Review", "changed_identity_inputs",
+            "The counting method or this profile's matching inputs changed after this query; refresh it before relying on the count.")
+    recall = record.get("recall_evidence")
+    if recall:
+        elsewhere = recall["unrecorded_institution_papers"]
+        if elsewhere >= 3:
+            examples = f" (most often {', '.join(recall['unrecorded_institutions'])})" if recall["unrecorded_institutions"] else ""
+            linked = recall["unrecorded_sharing_orcid"]
+            same_person = f" {linked} of them share an ORCID with a counted paper." if linked else ""
+            add("Review", "possible_missing_institution",
+                f"{elsewhere} eligible last-author papers carry this full name at an institution that is not in the profile"
+                f"{examples}. They are not counted; record the institution if it is the same person.{same_person}")
+        if not recall["included"]:
+            add("Review", "no_matched_papers",
+                f"No paper matched for {recall['start_year']}-{recall['end_year']}. A new lab, a different publishing name, "
+                "or an unrecorded institution can all cause this; it does not show that there are no publications.")
+        skipped = [f"{search['matches']:,}" for search in recall["name_searches"] if not search["used"]]
+        if skipped:
+            add("Review", "common_name_partial_search",
+                f"{' and '.join(skipped)} last-author papers carry this name, too many to review, so papers from "
+                "institutions outside the profile may be missing.")
     if record.get("unresolved_papers", 0):
         add("Review", "unresolved_publications",
             f"{record['unresolved_papers']} candidate papers remain unresolved and are not included in totals.")

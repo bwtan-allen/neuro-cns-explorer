@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from pipeline.profiles import contribution_evidence, profile_evidence
 from pipeline.snapshot import project_snapshot
-from pipeline.data_quality import count_available, record_issues, validate_snapshot
+from pipeline.data_quality import audit_dataset, count_available, validate_snapshot
 
 
 def write(path, records, years, rows_filter, sort_key, career_year):
@@ -59,7 +59,7 @@ def write(path, records, years, rows_filter, sort_key, career_year):
                 record.get('active_years_in_window'),
                 record.get('cns_per_active_year'), record.get('unresolved_papers', 0),
                 '; '.join(sorted({row['URL'] for row in profile_evidence(record.get('profile', {})) if row['URL']})),
-                ' | '.join(issue['Issue'] for issue in record_issues(record, years)),
+                ' | '.join(record['review_notes']),
                 record.get('faculty_appointment_year'), record.get('faculty_appointment_status', 'unknown'),
             ] + [cby[year] if known else None for year in years])
     return len(rows)
@@ -107,6 +107,10 @@ def main(argv=None):
     validate_snapshot(data)
     data = project_snapshot(data, args.start_year, args.end_year)
     years = [str(year) for year in data['years']]
+    for record in data['records']:
+        record['review_notes'] = []
+    for issue in audit_dataset(data):
+        data['records'][issue['Record']]['review_notes'].append(issue['Issue'])
     args.output_dir.mkdir(parents=True, exist_ok=True)
     for filename, predicate, sort_key in (
         ('hhmi_neuro_corresponding_tally.csv', lambda r: r['group'] == 'HHMI', lambda r: r.get('cns_total') or 0),

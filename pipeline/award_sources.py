@@ -14,7 +14,7 @@ from urllib.request import Request, urlopen
 
 from .profiles import DEFAULT_REGISTRY, apply_updates, load_registry, name_parts, normalize
 from .storage import write_json
-from .unified_recount import affiliation_terms, given_matches
+from .unified_recount import affiliation_terms, alias_relations, mentions
 
 
 MCKNIGHT_URL = "https://www.mcknight.org/programs/the-mcknight-endowment-fund-for-neuroscience/scholar-awards/awardees/"
@@ -98,11 +98,10 @@ def corroborate(registry, recipients, accessed):
         owners = []
         for researcher_id in families[normalize(family)]:
             profile = registry["profiles"][researcher_id]
-            if not any(normalize(alias["family"]) == normalize(family)
-                       and given_matches(alias["given"], given) for alias in profile["aliases"]):
+            aliases = [alias for alias in profile["aliases"] if normalize(alias["family"]) == normalize(family)]
+            if "matched" not in alias_relations(aliases, given):
                 continue
-            institutions = [term for term in terms[researcher_id]
-                            if normalize(term) in normalize(recipient["context"])]
+            institutions = [term for term in terms[researcher_id] if mentions(recipient["context"], term)]
             if institutions:
                 owners.append((researcher_id, max(institutions, key=len)))
         if len(owners) == 1:

@@ -6,7 +6,7 @@ for every researcher in neuro_stats.json (2016-2025).  Resumable -> data/field_j
 import urllib.request, urllib.parse, json, time, unicodedata, re, os
 
 BASE = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/"
-CP = {'tool': 'hhmi-neuro-audit', 'email': 'research@mit.edu'}
+CP = {'tool': 'neuro-cns-explorer'}
 import os as _os
 if _os.environ.get('NCBI_API_KEY'): CP['api_key'] = _os.environ['NCBI_API_KEY']
 STOP = {'university', 'the', 'of', 'college', 'school', 'medicine', 'medical', 'institute',

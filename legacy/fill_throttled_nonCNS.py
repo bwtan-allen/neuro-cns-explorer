@@ -1,6 +1,6 @@
 import urllib.request,urllib.parse,json,time,unicodedata,re,sys
 BASE="https://eutils.ncbi.nlm.nih.gov/entrez/eutils/"
-COMMON_PARAMS={'tool':'hhmi-neuro-audit','email':'research@mit.edu'}
+COMMON_PARAMS={'tool':'neuro-cns-explorer'}
 def strip(s): return ''.join(c for c in unicodedata.normalize('NFKD',s) if not unicodedata.combining(c)).lower()
 def call(endpoint,params,need_key):
     p=dict(params); p.update(COMMON_PARAMS)

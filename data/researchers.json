@@ -1459,6 +1459,29 @@
      "start_year": null,
      "end_year": null,
      "current": null
+    },
+    {
+     "value": "Janelia Research Campus",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/31308547/",
+       "accessed": "2026-12-24",
+       "supports": "Lists Loren L Looger, Janelia Research Campus, with ORCID 0000-0002-7531-1757.",
+       "pmid": "31308547"
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/42259793/",
+       "accessed": "2026-12-24",
+       "supports": "Lists Loren L Looger, University of California, San Diego, with the same ORCID.",
+       "pmid": "42259793"
+      }
+     ],
+     "note": "Seen on papers from 2018 to 2023; exact dates are not asserted.",
+     "institution": "Janelia Research Campus",
+     "start_year": null,
+     "end_year": null,
+     "current": false
     }
    ],
    "career": {
@@ -6335,6 +6358,28 @@
      "start_year": null,
      "end_year": null,
      "current": null
+    },
+    {
+     "value": "Janelia Research Campus",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://orcid.org/0000-0002-0835-444X",
+       "accessed": "2026-12-24",
+       "supports": "Lists Janelia Farm Research Campus employment from 2007 to 2021, then UC San Diego."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/36661218/",
+       "accessed": "2026-12-24",
+       "supports": "Lists both Janelia Research Campus and UC San Diego for Scott M Sternson.",
+       "pmid": "36661218"
+      }
+     ],
+     "note": "Self-reported ORCID employment history.",
+     "institution": "Janelia Research Campus",
+     "start_year": 2007,
+     "end_year": 2021,
+     "current": false
     }
    ],
    "career": {
@@ -11650,6 +11695,21 @@
      "note": "",
      "given": "Constance L.",
      "family": "Cepko"
+    },
+    {
+     "value": "Connie Cepko",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/33929509/",
+       "accessed": "2026-12-24",
+       "supports": "Lists Connie Cepko, Department of Genetics, Harvard Medical School, as last author.",
+       "pmid": "33929509"
+      }
+     ],
+     "note": "Publishing name; the display name is unchanged.",
+     "given": "Connie",
+     "family": "Cepko"
     }
    ],
    "orcid": {
@@ -15538,12 +15598,19 @@
    },
    "aliases": [
     {
-     "value": "Ben Barres (d.2017)",
-     "status": "unreviewed",
-     "sources": [],
-     "note": "",
-     "given": "Ben Barres",
-     "family": "(d.2017)"
+     "value": "Ben Barres",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/34616039/",
+       "accessed": "2026-12-24",
+       "supports": "Lists Ben A Barres, Department of Neurobiology, Stanford University, as last author.",
+       "pmid": "34616039"
+      }
+     ],
+     "note": "Name without the display annotation.",
+     "given": "Ben",
+     "family": "Barres"
     }
    ],
    "orcid": {
@@ -24671,6 +24738,21 @@
      "sources": [],
      "note": "",
      "given": "Priya",
+     "family": "Rajasethupathy"
+    },
+    {
+     "value": "Priyamvada Rajasethupathy",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/35831504/",
+       "accessed": "2026-12-24",
+       "supports": "Lists Priyamvada Rajasethupathy, The Rockefeller University, as last author, with a contact address under the name Priya.",
+       "pmid": "35831504"
+      }
+     ],
+     "note": "Publishing name; the display name is unchanged.",
+     "given": "Priyamvada",
      "family": "Rajasethupathy"
     }
    ],
@@ -44650,6 +44732,26 @@
      "note": "",
      "given": "Gord",
      "family": "Fishell"
+    },
+    {
+     "value": "Gordon Fishell",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://orcid.org/0000-0002-9640-9278",
+       "accessed": "2026-12-24",
+       "supports": "The ORCID record is named Gordon Fishell and lists Harvard Medical School."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/37347149/",
+       "accessed": "2026-12-24",
+       "supports": "Lists Gordon Fishell, Harvard Medical School, with this ORCID, as last author.",
+       "pmid": "37347149"
+      }
+     ],
+     "note": "Publishing name; the display name is unchanged.",
+     "given": "Gordon",
+     "family": "Fishell"
     }
    ],
    "orcid": {
@@ -44668,6 +44770,22 @@
      "start_year": null,
      "end_year": null,
      "current": null
+    },
+    {
+     "value": "New York University",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://orcid.org/0000-0002-9640-9278",
+       "accessed": "2026-12-24",
+       "supports": "Lists employment at NYU Langone Medical Center from 1994 to 2017."
+      }
+     ],
+     "note": "Self-reported ORCID employment history.",
+     "institution": "New York University",
+     "start_year": 1994,
+     "end_year": 2017,
+     "current": false
     }
    ],
    "career": {
@@ -60270,14 +60388,26 @@
    },
    "affiliations": [
     {
-     "value": "University of North Carolina at Chapel Hill",
-     "status": "unreviewed",
-     "sources": [],
-     "note": "",
-     "institution": "University of North Carolina at Chapel Hill",
-     "start_year": null,
+     "value": "Duke University",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://orcid.org/0000-0001-7197-4054",
+       "accessed": "2026-12-24",
+       "supports": "Lists Duke University employment from 2016 to the present and no University of North Carolina position."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/39317796/",
+       "accessed": "2026-12-24",
+       "supports": "Lists Kate D Meyer, Duke University School of Medicine, with this ORCID, as last author.",
+       "pmid": "39317796"
+      }
+     ],
+     "note": "Replaces an unsourced roster label naming the University of North Carolina at Chapel Hill.",
+     "institution": "Duke University",
+     "start_year": 2016,
      "end_year": null,
-     "current": null
+     "current": true
     }
    ],
    "career": {
@@ -62435,14 +62565,26 @@
    },
    "affiliations": [
     {
-     "value": "Fordham University",
-     "status": "unreviewed",
-     "sources": [],
-     "note": "",
-     "institution": "Fordham University",
-     "start_year": null,
+     "value": "Emory University",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://orcid.org/0000-0002-6013-3943",
+       "accessed": "2026-12-24",
+       "supports": "Lists Emory University employment from 2018 to the present and no Fordham University position."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/36378642/",
+       "accessed": "2026-12-24",
+       "supports": "Lists Aubrey M Kelly, Department of Psychology, Emory University, with this ORCID, as last author.",
+       "pmid": "36378642"
+      }
+     ],
+     "note": "Replaces an unsourced award-list label naming Fordham University.",
+     "institution": "Emory University",
+     "start_year": 2018,
      "end_year": null,
-     "current": null
+     "current": true
     }
    ],
    "career": {
@@ -69496,6 +69638,26 @@
      "note": "",
      "given": "Brady",
      "family": "Weissbourd"
+    },
+    {
+     "value": "Brandon Weissbourd",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://biology.mit.edu/profile/brandon-weissbourd/",
+       "accessed": "2026-12-24",
+       "supports": "The faculty profile is titled Brandon (Brady) Weissbourd."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/39167996/",
+       "accessed": "2026-12-24",
+       "supports": "Lists Brandon Weissbourd, MIT, as last author.",
+       "pmid": "39167996"
+      }
+     ],
+     "note": "Publishing name; the display name is unchanged.",
+     "given": "Brandon",
+     "family": "Weissbourd"
     }
    ],
    "orcid": {
@@ -71122,6 +71284,21 @@
      "note": "",
      "given": "Neset",
      "family": "Ozel"
+    },
+    {
+     "value": "Mehmet Neset \u00d6zel",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/40950208/",
+       "accessed": "2026-12-24",
+       "supports": "Lists Mehmet Neset \u00d6zel, Stowers Institute for Medical Research, as last author.",
+       "pmid": "40950208"
+      }
+     ],
+     "note": "Publishing name; the display name is unchanged.",
+     "given": "Mehmet Neset",
+     "family": "\u00d6zel"
     }
    ],
    "orcid": {
@@ -71962,6 +72139,20 @@
      "note": "",
      "given": "Herbert Zheng",
      "family": "Wu"
+    },
+    {
+     "value": "Zheng Wu",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://profiles.icahn.mssm.edu/zheng-wu",
+       "accessed": "2026-12-24",
+       "supports": "The faculty profile lists Zheng Wu, PhD, with the preferred name Herbert Wu."
+      }
+     ],
+     "note": "Publishing name; the display name is unchanged.",
+     "given": "Zheng",
+     "family": "Wu"
     }
    ],
    "orcid": {
@@ -72299,6 +72490,20 @@
      "sources": [],
      "note": "",
      "given": "Sebastian",
+     "family": "Choi"
+    },
+    {
+     "value": "Seungwon Choi",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://profiles.utsouthwestern.edu/profile/205902/seungwon-choi.html",
+       "accessed": "2026-12-24",
+       "supports": "The faculty profile is titled Seungwon \"Sebastian\" Choi, Ph.D., UT Southwestern."
+      }
+     ],
+     "note": "Publishing name; the display name is unchanged.",
+     "given": "Seungwon",
      "family": "Choi"
     }
    ],
@@ -81449,6 +81654,26 @@
      "note": "",
      "given": "Lindy",
      "family": "McBride"
+    },
+    {
+     "value": "Carolyn S McBride",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://mcbridelab.princeton.edu/people/",
+       "accessed": "2026-12-24",
+       "supports": "The lab page names its head Carolyn (Lindy) McBride."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/40262540/",
+       "accessed": "2026-12-24",
+       "supports": "Lists Carolyn S McBride, Princeton University, as last author, with the contact address shown on the lab page.",
+       "pmid": "40262540"
+      }
+     ],
+     "note": "Publishing name; the display name is unchanged.",
+     "given": "Carolyn S",
+     "family": "McBride"
     }
    ],
    "orcid": {
@@ -84913,6 +85138,21 @@
      "sources": [],
      "note": "",
      "given": "Jim",
+     "family": "Heys"
+    },
+    {
+     "value": "James G Heys",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/38877306/",
+       "accessed": "2026-12-24",
+       "supports": "Lists James G Heys, University of Utah, as last author, with a contact address under the name Jim Heys.",
+       "pmid": "38877306"
+      }
+     ],
+     "note": "Publishing name; the display name is unchanged.",
+     "given": "James G",
      "family": "Heys"
     }
    ],
@@ -146819,6 +147059,692 @@
       }
      ]
     }
+   }
+  },
+  {
+   "researcher_id": "pi_686887e663e750b2993509ce520b6df4",
+   "reason": "The imported alias stored the display annotation '(d.2017)' as the surname, so no paper could match.",
+   "at": "2026-12-25T04:11:28+00:00",
+   "before": {
+    "aliases": [
+     {
+      "value": "Ben Barres (d.2017)",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "given": "Ben Barres",
+      "family": "(d.2017)"
+     }
+    ]
+   },
+   "after": {
+    "aliases": [
+     {
+      "value": "Ben Barres",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/34616039/",
+        "accessed": "2026-12-24",
+        "supports": "Lists Ben A Barres, Department of Neurobiology, Stanford University, as last author.",
+        "pmid": "34616039"
+       }
+      ],
+      "note": "Name without the display annotation.",
+      "given": "Ben",
+      "family": "Barres"
+     }
+    ]
+   }
+  },
+  {
+   "researcher_id": "pi_228e95bf2ca95e29a7b7974e7a993d0e",
+   "reason": "Papers are published as Carolyn S McBride, which the alias 'Lindy' cannot match.",
+   "at": "2026-12-25T04:11:28+00:00",
+   "before": {
+    "aliases": [
+     {
+      "value": "Lindy McBride",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "given": "Lindy",
+      "family": "McBride"
+     }
+    ]
+   },
+   "after": {
+    "aliases": [
+     {
+      "value": "Lindy McBride",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "given": "Lindy",
+      "family": "McBride"
+     },
+     {
+      "value": "Carolyn S McBride",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://mcbridelab.princeton.edu/people/",
+        "accessed": "2026-12-24",
+        "supports": "The lab page names its head Carolyn (Lindy) McBride."
+       },
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/40262540/",
+        "accessed": "2026-12-24",
+        "supports": "Lists Carolyn S McBride, Princeton University, as last author, with the contact address shown on the lab page.",
+        "pmid": "40262540"
+       }
+      ],
+      "note": "Publishing name; the display name is unchanged.",
+      "given": "Carolyn S",
+      "family": "McBride"
+     }
+    ]
+   }
+  },
+  {
+   "researcher_id": "pi_e0d5d381dad752f6bdcdb5982bb206e4",
+   "reason": "Papers are published as James G Heys, which the alias 'Jim' cannot match.",
+   "at": "2026-12-25T04:11:28+00:00",
+   "before": {
+    "aliases": [
+     {
+      "value": "Jim Heys",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "given": "Jim",
+      "family": "Heys"
+     }
+    ]
+   },
+   "after": {
+    "aliases": [
+     {
+      "value": "Jim Heys",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "given": "Jim",
+      "family": "Heys"
+     },
+     {
+      "value": "James G Heys",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/38877306/",
+        "accessed": "2026-12-24",
+        "supports": "Lists James G Heys, University of Utah, as last author, with a contact address under the name Jim Heys.",
+        "pmid": "38877306"
+       }
+      ],
+      "note": "Publishing name; the display name is unchanged.",
+      "given": "James G",
+      "family": "Heys"
+     }
+    ]
+   }
+  },
+  {
+   "researcher_id": "pi_edc16ffc13295157b6b775c22409bc74",
+   "reason": "Papers cited in this profile are published as Seungwon Choi.",
+   "at": "2026-12-25T04:11:28+00:00",
+   "before": {
+    "aliases": [
+     {
+      "value": "Sebastian Choi",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "given": "Sebastian",
+      "family": "Choi"
+     }
+    ]
+   },
+   "after": {
+    "aliases": [
+     {
+      "value": "Sebastian Choi",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "given": "Sebastian",
+      "family": "Choi"
+     },
+     {
+      "value": "Seungwon Choi",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://profiles.utsouthwestern.edu/profile/205902/seungwon-choi.html",
+        "accessed": "2026-12-24",
+        "supports": "The faculty profile is titled Seungwon \"Sebastian\" Choi, Ph.D., UT Southwestern."
+       }
+      ],
+      "note": "Publishing name; the display name is unchanged.",
+      "given": "Seungwon",
+      "family": "Choi"
+     }
+    ]
+   }
+  },
+  {
+   "researcher_id": "pi_c2ed6655f64c538a894db503ccf7e71b",
+   "reason": "Papers cited in this profile are published as Zheng Wu.",
+   "at": "2026-12-25T04:11:28+00:00",
+   "before": {
+    "aliases": [
+     {
+      "value": "Herbert Zheng Wu",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "given": "Herbert Zheng",
+      "family": "Wu"
+     }
+    ]
+   },
+   "after": {
+    "aliases": [
+     {
+      "value": "Herbert Zheng Wu",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "given": "Herbert Zheng",
+      "family": "Wu"
+     },
+     {
+      "value": "Zheng Wu",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://profiles.icahn.mssm.edu/zheng-wu",
+        "accessed": "2026-12-24",
+        "supports": "The faculty profile lists Zheng Wu, PhD, with the preferred name Herbert Wu."
+       }
+      ],
+      "note": "Publishing name; the display name is unchanged.",
+      "given": "Zheng",
+      "family": "Wu"
+     }
+    ]
+   }
+  },
+  {
+   "researcher_id": "pi_f31e4b9090705e9b9c97e92b6c2f0939",
+   "reason": "Papers are published as Brandon Weissbourd, which the alias 'Brady' cannot match.",
+   "at": "2026-12-25T04:11:28+00:00",
+   "before": {
+    "aliases": [
+     {
+      "value": "Brady Weissbourd",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "given": "Brady",
+      "family": "Weissbourd"
+     }
+    ]
+   },
+   "after": {
+    "aliases": [
+     {
+      "value": "Brady Weissbourd",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "given": "Brady",
+      "family": "Weissbourd"
+     },
+     {
+      "value": "Brandon Weissbourd",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://biology.mit.edu/profile/brandon-weissbourd/",
+        "accessed": "2026-12-24",
+        "supports": "The faculty profile is titled Brandon (Brady) Weissbourd."
+       },
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/39167996/",
+        "accessed": "2026-12-24",
+        "supports": "Lists Brandon Weissbourd, MIT, as last author.",
+        "pmid": "39167996"
+       }
+      ],
+      "note": "Publishing name; the display name is unchanged.",
+      "given": "Brandon",
+      "family": "Weissbourd"
+     }
+    ]
+   }
+  },
+  {
+   "researcher_id": "pi_33257139b14b55789c6c6ef1d5b8e73d",
+   "reason": "Papers are published with the first name Mehmet, which the alias 'Neset' cannot match.",
+   "at": "2026-12-25T04:11:28+00:00",
+   "before": {
+    "aliases": [
+     {
+      "value": "Neset Ozel",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "given": "Neset",
+      "family": "Ozel"
+     }
+    ]
+   },
+   "after": {
+    "aliases": [
+     {
+      "value": "Neset Ozel",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "given": "Neset",
+      "family": "Ozel"
+     },
+     {
+      "value": "Mehmet Neset \u00d6zel",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/40950208/",
+        "accessed": "2026-12-24",
+        "supports": "Lists Mehmet Neset \u00d6zel, Stowers Institute for Medical Research, as last author.",
+        "pmid": "40950208"
+       }
+      ],
+      "note": "Publishing name; the display name is unchanged.",
+      "given": "Mehmet Neset",
+      "family": "\u00d6zel"
+     }
+    ]
+   }
+  },
+  {
+   "researcher_id": "pi_f18d9ce8464c5588aee657dfff588f10",
+   "reason": "Some papers are published as Priyamvada Rajasethupathy.",
+   "at": "2026-12-25T04:11:28+00:00",
+   "before": {
+    "aliases": [
+     {
+      "value": "Priya Rajasethupathy",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "given": "Priya",
+      "family": "Rajasethupathy"
+     }
+    ]
+   },
+   "after": {
+    "aliases": [
+     {
+      "value": "Priya Rajasethupathy",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "given": "Priya",
+      "family": "Rajasethupathy"
+     },
+     {
+      "value": "Priyamvada Rajasethupathy",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/35831504/",
+        "accessed": "2026-12-24",
+        "supports": "Lists Priyamvada Rajasethupathy, The Rockefeller University, as last author, with a contact address under the name Priya.",
+        "pmid": "35831504"
+       }
+      ],
+      "note": "Publishing name; the display name is unchanged.",
+      "given": "Priyamvada",
+      "family": "Rajasethupathy"
+     }
+    ]
+   }
+  },
+  {
+   "researcher_id": "pi_62262a2d4eb05287b749c029a3f4851b",
+   "reason": "Some papers are published as Gordon Fishell, and the profile omitted the New York University laboratory he ran until 2017.",
+   "at": "2026-12-25T04:11:28+00:00",
+   "before": {
+    "aliases": [
+     {
+      "value": "Gord Fishell",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "given": "Gord",
+      "family": "Fishell"
+     }
+    ],
+    "affiliations": [
+     {
+      "value": "Harvard Medical School",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "Harvard Medical School",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     }
+    ]
+   },
+   "after": {
+    "aliases": [
+     {
+      "value": "Gord Fishell",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "given": "Gord",
+      "family": "Fishell"
+     },
+     {
+      "value": "Gordon Fishell",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://orcid.org/0000-0002-9640-9278",
+        "accessed": "2026-12-24",
+        "supports": "The ORCID record is named Gordon Fishell and lists Harvard Medical School."
+       },
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/37347149/",
+        "accessed": "2026-12-24",
+        "supports": "Lists Gordon Fishell, Harvard Medical School, with this ORCID, as last author.",
+        "pmid": "37347149"
+       }
+      ],
+      "note": "Publishing name; the display name is unchanged.",
+      "given": "Gordon",
+      "family": "Fishell"
+     }
+    ],
+    "affiliations": [
+     {
+      "value": "Harvard Medical School",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "Harvard Medical School",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     },
+     {
+      "value": "New York University",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://orcid.org/0000-0002-9640-9278",
+        "accessed": "2026-12-24",
+        "supports": "Lists employment at NYU Langone Medical Center from 1994 to 2017."
+       }
+      ],
+      "note": "Self-reported ORCID employment history.",
+      "institution": "New York University",
+      "start_year": 1994,
+      "end_year": 2017,
+      "current": false
+     }
+    ]
+   }
+  },
+  {
+   "researcher_id": "pi_1f65f439c1a85444a8fb7831f4e557a4",
+   "reason": "Some papers are published as Connie Cepko.",
+   "at": "2026-12-25T04:11:28+00:00",
+   "before": {
+    "aliases": [
+     {
+      "value": "Constance L. Cepko",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "given": "Constance L.",
+      "family": "Cepko"
+     }
+    ]
+   },
+   "after": {
+    "aliases": [
+     {
+      "value": "Constance L. Cepko",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "given": "Constance L.",
+      "family": "Cepko"
+     },
+     {
+      "value": "Connie Cepko",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/33929509/",
+        "accessed": "2026-12-24",
+        "supports": "Lists Connie Cepko, Department of Genetics, Harvard Medical School, as last author.",
+        "pmid": "33929509"
+       }
+      ],
+      "note": "Publishing name; the display name is unchanged.",
+      "given": "Connie",
+      "family": "Cepko"
+     }
+    ]
+   }
+  },
+  {
+   "researcher_id": "pi_cc856812221e53e8b4c9eef652e6e704",
+   "reason": "The roster label named the wrong university; ORCID and every last-author paper place her at Duke.",
+   "at": "2026-12-25T04:11:28+00:00",
+   "before": {
+    "affiliations": [
+     {
+      "value": "University of North Carolina at Chapel Hill",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "University of North Carolina at Chapel Hill",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     }
+    ]
+   },
+   "after": {
+    "affiliations": [
+     {
+      "value": "Duke University",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://orcid.org/0000-0001-7197-4054",
+        "accessed": "2026-12-24",
+        "supports": "Lists Duke University employment from 2016 to the present and no University of North Carolina position."
+       },
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/39317796/",
+        "accessed": "2026-12-24",
+        "supports": "Lists Kate D Meyer, Duke University School of Medicine, with this ORCID, as last author.",
+        "pmid": "39317796"
+       }
+      ],
+      "note": "Replaces an unsourced roster label naming the University of North Carolina at Chapel Hill.",
+      "institution": "Duke University",
+      "start_year": 2016,
+      "end_year": null,
+      "current": true
+     }
+    ]
+   }
+  },
+  {
+   "researcher_id": "pi_82fad8f3daba5bdb86b59b092ec82ad7",
+   "reason": "The award-list label named the wrong university; ORCID and every last-author paper place her at Emory.",
+   "at": "2026-12-25T04:11:28+00:00",
+   "before": {
+    "affiliations": [
+     {
+      "value": "Fordham University",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "Fordham University",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     }
+    ]
+   },
+   "after": {
+    "affiliations": [
+     {
+      "value": "Emory University",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://orcid.org/0000-0002-6013-3943",
+        "accessed": "2026-12-24",
+        "supports": "Lists Emory University employment from 2018 to the present and no Fordham University position."
+       },
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/36378642/",
+        "accessed": "2026-12-24",
+        "supports": "Lists Aubrey M Kelly, Department of Psychology, Emory University, with this ORCID, as last author.",
+        "pmid": "36378642"
+       }
+      ],
+      "note": "Replaces an unsourced award-list label naming Fordham University.",
+      "institution": "Emory University",
+      "start_year": 2018,
+      "end_year": null,
+      "current": true
+     }
+    ]
+   }
+  },
+  {
+   "researcher_id": "pi_16d056df686b5c6fb711ad05686d3e28",
+   "reason": "Papers from his Janelia laboratory were invisible because only UC San Diego was recorded.",
+   "at": "2026-12-25T04:11:28+00:00",
+   "before": {
+    "affiliations": [
+     {
+      "value": "University of California, San Diego",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "University of California, San Diego",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     }
+    ]
+   },
+   "after": {
+    "affiliations": [
+     {
+      "value": "University of California, San Diego",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "University of California, San Diego",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     },
+     {
+      "value": "Janelia Research Campus",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/31308547/",
+        "accessed": "2026-12-24",
+        "supports": "Lists Loren L Looger, Janelia Research Campus, with ORCID 0000-0002-7531-1757.",
+        "pmid": "31308547"
+       },
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/42259793/",
+        "accessed": "2026-12-24",
+        "supports": "Lists Loren L Looger, University of California, San Diego, with the same ORCID.",
+        "pmid": "42259793"
+       }
+      ],
+      "note": "Seen on papers from 2018 to 2023; exact dates are not asserted.",
+      "institution": "Janelia Research Campus",
+      "start_year": null,
+      "end_year": null,
+      "current": false
+     }
+    ]
+   }
+  },
+  {
+   "researcher_id": "pi_05d7e684bf4c558c85ce2bc2f4946b24",
+   "reason": "Papers from his Janelia laboratory were invisible because only UC San Diego was recorded.",
+   "at": "2026-12-25T04:11:28+00:00",
+   "before": {
+    "affiliations": [
+     {
+      "value": "University of California, San Diego",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "University of California, San Diego",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     }
+    ]
+   },
+   "after": {
+    "affiliations": [
+     {
+      "value": "University of California, San Diego",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "University of California, San Diego",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     },
+     {
+      "value": "Janelia Research Campus",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://orcid.org/0000-0002-0835-444X",
+        "accessed": "2026-12-24",
+        "supports": "Lists Janelia Farm Research Campus employment from 2007 to 2021, then UC San Diego."
+       },
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/36661218/",
+        "accessed": "2026-12-24",
+        "supports": "Lists both Janelia Research Campus and UC San Diego for Scott M Sternson.",
+        "pmid": "36661218"
+       }
+      ],
+      "note": "Self-reported ORCID employment history.",
+      "institution": "Janelia Research Campus",
+      "start_year": 2007,
+      "end_year": 2021,
+      "current": false
+     }
+    ]
    }
   }
  ]

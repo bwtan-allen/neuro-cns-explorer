@@ -3,7 +3,7 @@ Resumable: writes enrich.json incrementally. One affiliation-bounded pass per ca
 import urllib.request, urllib.parse, json, time, unicodedata, re, os, sys
 
 BASE = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/"
-CP = {'tool': 'hhmi-neuro-audit', 'email': 'research@mit.edu'}
+CP = {'tool': 'neuro-cns-explorer'}
 import os as _os
 if _os.environ.get('NCBI_API_KEY'): CP['api_key'] = _os.environ['NCBI_API_KEY']
 FLAG = {'cell', 'nature', 'science'}

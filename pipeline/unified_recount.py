@@ -5,24 +5,33 @@ python -m pipeline.unified_recount --name 'Xiaowei Zhuang' --database /tmp/revie
 import argparse
 import datetime
 import re
+import string
 from collections import Counter
 from pathlib import Path
 
 from . import person_cns as pubmed
 from .evidence import DEFAULT_DATABASE, EvidenceStore
-from .inst_keywords import keywords_for
+from .inst_keywords import ROSTER_LABELS, keywords_for
 from .profiles import DEFAULT_REGISTRY, load_registry, matching_fingerprint, normalize, normalize_orcid
 from .taxonomy import classify, retag_paper
 
 
-METHOD_VERSION = 3
-DEFAULT_START_YEAR, DEFAULT_END_YEAR = 2016, 2025
+METHOD_VERSION = 4
+DEFAULT_START_YEAR = 2016
+NAMESAKES_PER_YEAR = 20
+PUBLICATION_LAG_YEARS = 5
 BAD_TYPES = pubmed.BAD_PUBTYPES | {"preprint"}
 COUNT_POLICY = (
-    "All journals; affiliation-scoped last-author query including middle initials; compatible given-name components "
-    "with at least one shared full component plus a known affiliation, linked ORCID, or source-backed override; "
-    "electronic year preferred; Journal Article required; notices/retractions/preprints excluded."
+    "All journals; last personal author (consortium names closing a byline are skipped); affiliation-scoped query plus "
+    "full-name queries at any institution for names that are not too common; compatible given-name components "
+    "with at least one shared full component plus a known affiliation in one of the last author's own addresses, "
+    "linked ORCID, or source-backed override; electronic year preferred; Journal Article required; "
+    "commentary/notices/retractions/preprints excluded."
 )
+
+
+def last_complete_year():
+    return datetime.date.today().year - 1
 
 
 def given_components(value):
@@ -49,17 +58,67 @@ def given_relation(expected, observed):
     return "matched" if full_component else "incomplete"
 
 
-def given_matches(expected, observed):
-    return given_relation(expected, observed) == "matched"
+def abbreviates(short, full):
+    """Whether given-name components are a shorter form of others, as 'David J' is of 'David Jeffrey'."""
+    return short != full and len(short) <= len(full) and all(
+        left == right or (len(left) == 1 and right.startswith(left)) for left, right in zip(short, full))
 
 
-def affiliation_terms(profile):
+def alias_relations(aliases, observed):
+    """Compare a published given name with each alias.
+
+    An abbreviated alias cannot accept a name that its own fuller form contradicts: "David J." must not match
+    David James when the profile also records David Jeffrey.
+    """
+    relations = [given_relation(alias["given"], observed) for alias in aliases]
+    components = [given_components(alias["given"]) for alias in aliases]
+    return [
+        "conflict" if relation == "matched" and any(
+            other_relation == "conflict" and abbreviates(own, other)
+            for other, other_relation in zip(components, relations)
+        ) else relation
+        for own, relation in zip(components, relations)
+    ]
+
+
+def affiliation_terms(profile, year=None):
+    """Distinctive institution phrases; given a year, skip affiliations that had clearly ended by then."""
     terms = []
     for affiliation in profile["affiliations"]:
-        for term in [affiliation["institution"], *keywords_for(affiliation["institution"], fallback=False)]:
-            if normalize(term) and normalize(term) not in {"la jolla", "riverside", "california", "florida"}:
-                terms.append(term)
+        ended = affiliation.get("end_year")
+        if year is not None and ended is not None and year > ended + PUBLICATION_LAG_YEARS:
+            continue
+        label = affiliation["institution"]
+        for institution in ROSTER_LABELS.get(label, (label,)):
+            for term in [institution, *keywords_for(institution, fallback=False)]:
+                if normalize(term) and normalize(term) not in {"la jolla", "riverside", "california", "florida"}:
+                    terms.append(term)
     return list(dict.fromkeys(terms))
+
+
+def mentions(text, term):
+    """Match a phrase from a word start, so 'emory' is not found in 'memory'.
+
+    Only acronyms need a strict right edge; PubMed sometimes fuses addresses ("BerkeleyBerkeley").
+    """
+    phrase = normalize(term)
+    edge = r"(?!\w)" if len(phrase) <= 4 else ""
+    return re.search(r"(?<!\w)" + re.escape(phrase) + edge, normalize(text)) is not None
+
+
+def known_affiliation(profile, paper):
+    # Check each address separately; a phrase must not be assembled across two of them.
+    addresses = [address for value in paper["last_author_affiliations"] for address in value.split(";")]
+    terms = affiliation_terms(profile, paper["year"])
+    return any(mentions(address, term) for address in addresses for term in terms)
+
+
+def affiliation_clause(term):
+    # PubMed's affiliation phrases stop at commas: "University of California, Berkeley"[ad] only finds addresses
+    # written without one. decide() still requires the whole phrase in the last author's own address.
+    parts = [part.strip() for part in term.split(",") if part.strip()]
+    clause = " AND ".join(f'"{part}"[ad]' for part in parts)
+    return f"({clause})" if len(parts) > 1 else clause
 
 
 def query_for(profile, start_year, end_year):
@@ -73,13 +132,50 @@ def query_for(profile, start_year, end_year):
     affiliations = affiliation_terms(profile)
     if authors and affiliations:
         author_query = " OR ".join(dict.fromkeys(authors))
-        affiliation_query = " OR ".join(f'"{term}"[ad]' for term in affiliations)
+        affiliation_query = " OR ".join(affiliation_clause(term) for term in affiliations)
         clauses.append(f'(({author_query}) AND ({affiliation_query}))')
     if profile["orcid"]["status"] == "source-backed":
         clauses.append(f'"{normalize_orcid(profile["orcid"]["value"])}"[AUID]')
     if not clauses:
         raise ValueError(f"{profile['name']}: a full given-name alias with known affiliations, or a source-backed ORCID, is required.")
     return f'({" OR ".join(clauses)}) AND ("{start_year}"[dp]:"{end_year}"[dp])'
+
+
+def full_name_searches(profile, start_year, end_year):
+    """Queries for last-author papers under each full name at any institution, with the review limit.
+
+    Each name is searched separately so that one common alias cannot disable the others. A name matches alone or
+    before a middle name or initial; a plain "Ye Li*" would also match Lixing and exceed the limit for no reason.
+    A given name with several full parts is also searched whole: "Sung Soo Kim" is far rarer than "Sung Kim".
+    """
+    limit = NAMESAKES_PER_YEAR * (end_year - start_year + 1)
+    queries = []
+    for alias in profile["aliases"]:
+        parts = alias["given"].replace(".", " ").split()
+        full = [index for index, part in enumerate(parts) if has_full_given_name(part)]
+        for last in full[:1] + full[-1:]:
+            name = " ".join([alias["family"], *parts[:last + 1]])
+            forms = " OR ".join(f'"{form}"[FAU]' for form in [name, *(f"{name} {letter}*" for letter in string.ascii_uppercase)])
+            queries.append(f'"{alias["family"]} {parts[0][0]}*"[LAUT] AND ({forms}) '
+                           f'AND ("{start_year}"[dp]:"{end_year}"[dp])')
+    return [{"query": query, "limit": limit} for query in dict.fromkeys(queries)]
+
+
+def search_full_names(profile, start_year, end_year):
+    """Find papers the affiliation-scoped query cannot see, such as those from an unrecorded institution.
+
+    decide() leaves them unresolved unless an address is known. The limit keeps very common names from flooding
+    the review queue; it scales with the window so that adding a year rarely disables a search.
+    """
+    ids, searches = [], []
+    for search in full_name_searches(profile, start_year, end_year):
+        found = pubmed.esearch_within(search["query"], search["limit"])
+        if found is None:
+            raise RuntimeError(f"PubMed full-name search failed for {profile['name']}; previous evidence was retained.")
+        matches, matched = found
+        ids.extend(matched or [])
+        searches.append({**search, "matches": matches, "used": matched is not None})
+    return ids, searches
 
 
 def search(profile, start_year, end_year):
@@ -147,22 +243,21 @@ def decide(profile, paper, start_year, end_year):
                if normalize(alias["family"]) == normalize(paper["last_author_family"])]
     if not aliases:
         return "excluded", "different_last_author_family_name"
-    given = paper["last_author_given"]
-    relations = [given_relation(alias["given"], given) for alias in aliases]
+    relations = alias_relations(aliases, paper["last_author_given"])
     if "matched" not in relations and "incomplete" in relations:
         return "unresolved", "incomplete_given_name_metadata"
     if "matched" not in relations:
         return "excluded", "different_full_given_name"
-    affiliation = normalize(" | ".join(paper["last_author_affiliations"]))
-    if any(normalize(term) in affiliation for term in affiliation_terms(profile)):
+    if known_affiliation(profile, paper):
         return "included", "last_author_full_name_and_known_affiliation"
     return "unresolved", "full_name_matches_but_affiliation_unconfirmed"
 
 
-def recount(profile, start_year=DEFAULT_START_YEAR, end_year=DEFAULT_END_YEAR):
+def recount(profile, start_year, end_year):
     query = query_for(profile, start_year, end_year)
     ids = search(profile, start_year, end_year)
-    ids = list(dict.fromkeys([*ids, *(str(item["pmid"]) for item in profile["paper_overrides"])]))
+    name_ids, name_searches = search_full_names(profile, start_year, end_year)
+    ids = list(dict.fromkeys([*ids, *name_ids, *(str(item["pmid"]) for item in profile["paper_overrides"])]))
     papers = []
     fetched_at = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
     for index in range(0, len(ids), 200):
@@ -178,7 +273,8 @@ def recount(profile, start_year=DEFAULT_START_YEAR, end_year=DEFAULT_END_YEAR):
     if missing_overrides:
         raise ValueError(f"Override PMIDs are not available as PubMed article records: {', '.join(sorted(missing_overrides))}")
     return {
-        "researcher_id": profile["id"], "query": query, "start_year": start_year, "end_year": end_year,
+        "researcher_id": profile["id"], "query": query, "name_searches": name_searches,
+        "start_year": start_year, "end_year": end_year,
         "method_version": METHOD_VERSION, "profile_fingerprint": matching_fingerprint(profile),
         "fetched_at": fetched_at, "papers": papers,
         "retrieved_records": len(ids), "parsed_article_records": len(papers),
@@ -187,11 +283,17 @@ def recount(profile, start_year=DEFAULT_START_YEAR, end_year=DEFAULT_END_YEAR):
     }
 
 
+def same_queries(metadata, profile):
+    window = metadata["start_year"], metadata["end_year"]
+    saved = [{key: search[key] for key in ("query", "limit")} for search in metadata.get("name_searches", [])]
+    return metadata.get("query") == query_for(profile, *window) and saved == full_name_searches(profile, *window)
+
+
 def reclassify(profile, result):
     """Reuse raw evidence only when the current query covers exactly the same input scope."""
     if result["method_version"] != METHOD_VERSION:
         raise ValueError("A changed retrieval method requires fresh PubMed evidence.")
-    if result["query"] != query_for(profile, result["start_year"], result["end_year"]):
+    if not same_queries(result, profile):
         raise ValueError(f"{profile['name']}: changed query scope requires a fresh recount, not offline reclassification.")
     required = {str(item["pmid"]) for item in profile["paper_overrides"]}
     if not required <= {paper["pmid"] for paper in result["papers"]}:
@@ -215,7 +317,13 @@ def cache_current(metadata, profile, start_year, end_year, max_age_days=30):
         return False
     if metadata.get("start_year", end_year + 1) > start_year or metadata.get("end_year", start_year - 1) < end_year:
         return False
-    if metadata.get("query") != query_for(profile, metadata["start_year"], metadata["end_year"]):
+    if metadata.get("shared_evidence_changed"):
+        return False
+    # A wider search that skipped a common name does not cover a narrower one that would have fit the limit.
+    if ((metadata["start_year"], metadata["end_year"]) != (start_year, end_year)
+            and any(not search["used"] for search in metadata.get("name_searches", []))):
+        return False
+    if not same_queries(metadata, profile):
         return False
     try:
         fetched_at = datetime.datetime.fromisoformat(metadata.get("fetched_at", ""))
@@ -235,7 +343,8 @@ def main(argv=None):
     parser.add_argument("--id", action="append", dest="ids", help="Stable researcher ID.")
     parser.add_argument("--limit", type=int)
     parser.add_argument("--start-year", type=int, default=DEFAULT_START_YEAR)
-    parser.add_argument("--end-year", type=int, default=DEFAULT_END_YEAR)
+    parser.add_argument("--end-year", type=int, default=last_complete_year(),
+                        help="Default: the last complete calendar year.")
     parser.add_argument("--max-age-days", type=int, default=30)
     parser.add_argument("--force", action="store_true")
     parser.add_argument("--dry-run", action="store_true")

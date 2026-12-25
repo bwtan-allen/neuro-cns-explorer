@@ -41,6 +41,13 @@ class AwardSourceTests(unittest.TestCase):
             altered[0][field] = value
             self.assertEqual(corroborate(self.registry, altered, "2026-09-04")[0], [])
 
+    def test_a_recipient_contradicting_the_fuller_alias_is_not_corroborated(self):
+        self.profile["aliases"] = [{**claim(f"{given} Example"), "given": given, "family": "Example"} for given in ("Alice B.", "Alice")]
+        recipients = parse_recipients(HTML)
+        self.assertEqual(len(corroborate(self.registry, recipients, "2026-09-04")[0]), 1)
+        recipients[0]["name"] = "Alice C. Example"
+        self.assertEqual(corroborate(self.registry, recipients, "2026-09-04")[0], [])
+
     def test_layout_failure_does_not_produce_empty_success(self):
         with self.assertRaisesRegex(ValueError, "layout"):
             parse_recipients("<h1>Access denied</h1>")

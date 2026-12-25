@@ -1,3 +1,4 @@
+import contextlib
 import csv
 import datetime
 import json
@@ -23,7 +24,7 @@ from storage import write_json
 
 def article(pmid="1", year=2025, epub=None, surname="Lee", initial="T",
             affiliation="Janelia Research Campus", pubtype="Journal Article",
-            journal="Science (New York, N.Y.)", iso="Science"):
+            journal="Science (New York, N.Y.)", iso="Science", after_last=""):
     electronic = (f'<ArticleDate DateType="Electronic"><Year>{epub}</Year></ArticleDate>'
                   if epub is not None else "")
     return (
@@ -33,8 +34,9 @@ def article(pmid="1", year=2025, epub=None, surname="Lee", initial="T",
         f'<ArticleTitle>Synthetic parser fixture</ArticleTitle>{electronic}'
         f'<AuthorList><Author><LastName>{surname}</LastName><Initials>{initial}</Initials>'
         f'<ForeName>Test</ForeName><AffiliationInfo><Affiliation>{escape(affiliation)}</Affiliation>'
-        f'</AffiliationInfo></Author></AuthorList><PublicationTypeList>'
-        f'<PublicationType>{pubtype}</PublicationType></PublicationTypeList></Article></MedlineCitation>'
+        f'</AffiliationInfo></Author>{after_last}</AuthorList><PublicationTypeList>'
+        + "".join(f'<PublicationType>{value}</PublicationType>' for value in pubtype.split("|")) +
+        f'</PublicationTypeList></Article></MedlineCitation>'
         f'<PubmedData><ArticleIdList><ArticleId IdType="doi">10.0000/fixture</ArticleId>'
         f'</ArticleIdList></PubmedData></PubmedArticle>'
     )
@@ -77,6 +79,20 @@ class PublicationTests(unittest.TestCase):
         result = self.count([article()], expected_given_name="Tzumin")
         self.assertEqual(result["cns"], {2025: 1})
         self.assertIn("PubMed lists Test", result["papers"][0]["given_name_warning"])
+
+    def test_consortium_after_the_last_person_does_not_hide_the_last_author(self):
+        group = "<Author><CollectiveName>Fixture Consortium</CollectiveName></Author>"
+        result = self.count([article(after_last=group * 2)])
+        self.assertEqual(result["cns"], {2025: 1})
+        xml = f"<PubmedArticleSet>{article(after_last=group)}</PubmedArticleSet>"
+        paper = person_cns.parse_articles(xml, ["1"])[0]
+        self.assertEqual(paper["last_author"], "Test Lee")
+        self.assertEqual(paper["last_author_affiliations"], ["Janelia Research Campus"])
+        self.assertEqual(paper["group_authors_after_last"], ["Fixture Consortium"])
+
+    def test_a_video_abstract_does_not_disqualify_a_journal_article(self):
+        self.assertEqual(self.count([article(pubtype="Journal Article|Video-Audio Media")])["cns"], {2025: 1})
+        self.assertEqual(self.count([article(pubtype="Video-Audio Media")])["cns"], {})
 
     def test_news_does_not_define_first_qualifying_year(self):
         result = self.count([article(pmid="1", year=2005, pubtype="News"), article(pmid="2", year=2019)])
@@ -179,8 +195,61 @@ class CacheAndRefreshTests(unittest.TestCase):
                     mock.patch.object(discover, "INST", {"Fixture": None}), \
                     mock.patch.object(refresh_data, "run", side_effect=subprocess.CalledProcessError(1, "fixture")):
                 with self.assertRaises(subprocess.CalledProcessError):
-                    refresh_data.main([])
+                    refresh_data.main(["--legacy-discovery"])
             self.assertEqual(json.loads(cache.read_text()), [{"previous": True}])
+
+    def refresh(self, *arguments, years=(2016, 2025), registry=True):
+        """Run the orchestrator against a scratch checkout and return its subprocess commands."""
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        root = Path(directory.name).resolve()
+        (root / "data").mkdir()
+        write_json(root / "neuro_stats.json", {"years": list(range(years[0], years[1] + 1))})
+        (root / "data" / "publications.sqlite3").write_bytes(b"published evidence")
+        if registry:
+            write_json(root / "data" / "researchers.json", {})
+        arguments = [value.replace("ROOT", str(root)) for value in arguments]
+        with mock.patch.object(refresh_data, "ROOT", str(root)), \
+                mock.patch.object(refresh_data, "DATA", str(root / "data")), \
+                mock.patch("pipeline.unified_recount.last_complete_year", return_value=2026), \
+                mock.patch.object(refresh_data.subprocess, "run") as run:
+            refresh_data.main(arguments)
+        return root, [[str(part) for part in call.args[0]] for call in run.call_args_list]
+
+    def option(self, command, name):
+        return command[command.index(name) + 1]
+
+    def test_full_roster_refresh_extends_the_window_but_a_partial_one_cannot(self):
+        _, commands = self.refresh()
+        self.assertEqual([self.option(command, "--end-year") for command in commands[:2]], ["2026", "2026"])
+        _, commands = self.refresh("--name", "Fixture Investigator")
+        self.assertEqual(self.option(commands[0], "--end-year"), "2025")
+        with self.assertRaises(SystemExit), mock.patch("sys.stderr"):
+            self.refresh("--name", "Fixture Investigator", "--start-year", "2020")
+
+    def test_a_deliberately_published_later_year_is_not_dropped(self):
+        _, commands = self.refresh(years=(2016, 2027))
+        self.assertEqual(self.option(commands[0], "--end-year"), "2027")
+
+    def test_preview_output_never_writes_to_the_published_evidence(self):
+        root, commands = self.refresh("--limit", "3", "--output", "ROOT/preview.json")
+        self.assertEqual(len(commands), 2)
+        for command in commands:
+            self.assertEqual(self.option(command, "--database"), str(root / "preview.evidence.sqlite3"))
+        self.assertEqual((root / "preview.evidence.sqlite3").read_bytes(), b"published evidence")
+
+    def test_relative_preview_path_belongs_to_the_caller_not_the_repository(self):
+        with tempfile.TemporaryDirectory() as elsewhere, contextlib.chdir(elsewhere):
+            stale = Path("neuro_stats.evidence.sqlite3")
+            stale.write_bytes(b"earlier preview")
+            _, commands = self.refresh("--limit", "3", "--output", "neuro_stats.json")
+            self.assertEqual(self.option(commands[1], "--output"), str(Path(elsewhere).resolve() / "neuro_stats.json"))
+            self.assertEqual(self.option(commands[0], "--database"), str(Path(elsewhere).resolve() / stale))
+            self.assertEqual(stale.read_bytes(), b"published evidence")
+
+    def test_missing_registry_does_not_fall_back_to_legacy_discovery(self):
+        with self.assertRaises(SystemExit), mock.patch("sys.stderr"):
+            self.refresh(registry=False)
 
 
 class SnapshotTests(unittest.TestCase):

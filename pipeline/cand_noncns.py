@@ -1,6 +1,6 @@
 import urllib.request,urllib.parse,json,time,unicodedata,re
 BASE="https://eutils.ncbi.nlm.nih.gov/entrez/eutils/"
-CP={'tool':'hhmi-neuro-audit','email':'research@mit.edu'}
+CP={'tool': 'neuro-cns-explorer'}
 import os as _os
 if _os.environ.get('NCBI_API_KEY'): CP['api_key'] = _os.environ['NCBI_API_KEY']
 def strip(s): return ''.join(c for c in unicodedata.normalize('NFKD',s) if not unicodedata.combining(c)).lower()

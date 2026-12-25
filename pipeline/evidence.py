@@ -6,6 +6,8 @@ from .taxonomy import retag_paper
 
 
 DEFAULT_DATABASE = Path(__file__).resolve().parents[1] / "data" / "publications.sqlite3"
+DECISION_FIELDS = ("title", "tier", "year", "publication_types", "retracted", "last_author_given", "last_author_family",
+                   "last_author_affiliations", "last_author_orcids")
 
 
 class EvidenceStore:
@@ -87,12 +89,30 @@ class EvidenceStore:
             self.connection.execute("DELETE FROM researcher_publications WHERE researcher_id = ?", (researcher_id,))
             for paper in papers:
                 evidence = {key: value for key, value in paper.items() if key not in ("decision", "reason")}
+                self._flag_other_runs(researcher_id, evidence)
                 self.connection.execute("""
                     INSERT INTO publications VALUES (?, ?)
                     ON CONFLICT(pmid) DO UPDATE SET evidence = excluded.evidence
                 """, (paper["pmid"], json.dumps(evidence, allow_nan=False, sort_keys=True)))
                 self.connection.execute("INSERT INTO researcher_publications VALUES (?, ?, ?, ?)",
                                         (researcher_id, paper["pmid"], paper["decision"], paper["reason"]))
+
+    def _flag_other_runs(self, researcher_id, evidence):
+        """Articles are shared, so a correction found here can outdate a decision saved for someone else."""
+        saved = self.connection.execute("SELECT evidence FROM publications WHERE pmid = ?", (evidence["pmid"],)).fetchone()
+        if saved is None:
+            return
+        previous = json.loads(saved["evidence"])
+        if all(previous.get(field) == evidence.get(field) for field in DECISION_FIELDS):
+            return
+        for row in self.connection.execute("""
+            SELECT r.researcher_id, r.metadata FROM researcher_runs r
+            JOIN researcher_publications p ON p.researcher_id = r.researcher_id
+            WHERE p.pmid = ? AND r.researcher_id != ?
+        """, (evidence["pmid"], researcher_id)).fetchall():
+            metadata = {**json.loads(row["metadata"]), "shared_evidence_changed": True}
+            self.connection.execute("UPDATE researcher_runs SET metadata = ? WHERE researcher_id = ?",
+                                    (json.dumps(metadata, allow_nan=False, sort_keys=True), row["researcher_id"]))
 
     def coverage(self):
         return {
