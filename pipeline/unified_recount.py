@@ -20,7 +20,12 @@ METHOD_VERSION = 4
 DEFAULT_START_YEAR = 2016
 NAMESAKES_PER_YEAR = 20
 PUBLICATION_LAG_YEARS = 5
+REPAIR_ROUNDS = 5
 BAD_TYPES = pubmed.BAD_PUBTYPES | {"preprint"}
+IDENTITY_CONFLICTS = {
+    "conflicting_last_author_orcid", "different_last_author_family_name", "different_full_given_name",
+    "incomplete_given_name_metadata", "include_override_requires_last_author_family_alias",
+}
 COUNT_POLICY = (
     "All journals; last personal author (consortium names closing a byline are skipped); affiliation-scoped query plus "
     "full-name queries at any institution for names that are not too common; compatible given-name components "
@@ -197,6 +202,12 @@ def search(profile, start_year, end_year):
     return ids
 
 
+def usable_identity(profile):
+    """Without a full given name or a sourced ORCID, papers cannot be attributed and counts stay unknown."""
+    return (any(has_full_given_name(alias["given"]) for alias in profile["aliases"])
+            or profile["orcid"]["status"] == "source-backed")
+
+
 def eligibility(paper, start_year, end_year):
     types = {value.casefold() for value in paper["publication_types"]}
     if types & BAD_TYPES or paper.get("retracted"):
@@ -303,17 +314,13 @@ def run_is_current(metadata, profile):
             and same_queries(metadata, profile))
 
 
-def names_accepted(profile, papers):
-    """Whether counted papers still carry a name the profile accepts; if not, they may be another person's."""
-    for paper in papers:
-        reason = paper.get("reason") or ""
-        if reason == "last_author_orcid" or reason.startswith("source_backed_override") or "last_author_given" not in paper:
-            continue
-        aliases = [alias for alias in profile["aliases"]
-                   if normalize(alias["family"]) == normalize(paper["last_author_family"])]
-        if "matched" not in alias_relations(aliases, paper["last_author_given"]):
-            return False
-    return True
+def identity_contradicted(profile, papers):
+    """Whether the profile's current names, ORCID, or overrides say that a counted paper is someone else's.
+
+    An affiliation that no longer matches is not a contradiction: it only makes the saved search outdated.
+    """
+    return any(decide(profile, dict(paper), paper["year"], paper["year"])[1] in IDENTITY_CONFLICTS
+               for paper in papers if "last_author_given" in paper)
 
 
 def reclassify(profile, result):
@@ -330,8 +337,10 @@ def reclassify(profile, result):
         paper = retag_paper(original)
         decision, reason = decide(profile, paper, result["start_year"], result["end_year"])
         papers.append({**paper, "decision": decision, "reason": reason})
+    # Every saved article was just decided again, so an earlier correction to a shared one is now accounted for.
+    kept = {key: value for key, value in result.items() if key != "shared_evidence_changed"}
     return {
-        **result, "papers": papers, "profile_fingerprint": matching_fingerprint(profile),
+        **kept, "papers": papers, "profile_fingerprint": matching_fingerprint(profile),
         "count_policy": COUNT_POLICY,
         "reclassified_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
     }
@@ -396,16 +405,12 @@ def main(argv=None):
     completed = 0
     skipped = 0
     with EvidenceStore(args.database) as store:
-        # After the selected people, count again anyone whose saved decisions were outdated by a correction to a
-        # shared article. A third round settles corrections that arrive while the second one runs.
-        for attempt in range(1 if args.reclassify_only else 3):
-            for researcher_id in selected if attempt == 0 else store.outdated_runs():
-                profile = profiles.get(researcher_id)
-                if profile is None:
-                    continue
-                has_given = any(has_full_given_name(alias["given"]) for alias in profile["aliases"])
-                if not has_given and profile["orcid"]["status"] != "source-backed":
-                    if attempt == 0 and (args.ids or args.name):
+        pending = selected
+        for attempt in range(1 + REPAIR_ROUNDS):
+            for researcher_id in pending:
+                profile = profiles[researcher_id]
+                if not usable_identity(profile):
+                    if args.ids or args.name:
                         raise ValueError(f"{profile['name']}: curate a full given-name alias or linked ORCID before recounting.")
                     print(f"NEEDS IDENTITY REVIEW: {profile['name']} ({researcher_id}); retained as legacy, not counted as zero.",
                           flush=True)
@@ -423,7 +428,7 @@ def main(argv=None):
                 start_year, end_year = args.start_year, args.end_year
                 metadata = store.metadata(researcher_id)
                 if attempt:
-                    start_year, end_year = min(start_year, metadata["start_year"]), max(end_year, metadata["end_year"])
+                    start_year, end_year = metadata["start_year"], metadata["end_year"]
                 elif not args.force and cache_current(metadata, profile, start_year, end_year, args.max_age_days):
                     continue
                 result = recount(profile, start_year, end_year)
@@ -431,6 +436,15 @@ def main(argv=None):
                 counts = Counter(paper["decision"] for paper in result["papers"])
                 completed += 1
                 print(f"{profile['name']}: {dict(counts)}", flush=True)
+            if args.reclassify_only:
+                break
+            # A correction to a shared article can outdate a decision saved for someone else, so count them again too.
+            pending = [key for key in store.outdated_runs() if key in profiles and usable_identity(profiles[key])]
+            if not pending:
+                break
+        else:
+            raise RuntimeError("Shared articles kept changing while they were counted, so some saved decisions are outdated: "
+                               f"{', '.join(profiles[key]['name'] for key in pending)}. Run the refresh again.")
     print(f"Unified evidence updated for {completed} researchers; {skipped} skipped (see explicit reasons above).")
     return 0
 

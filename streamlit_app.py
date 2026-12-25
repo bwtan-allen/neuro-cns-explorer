@@ -820,9 +820,11 @@ elif view == "Researcher detail":
     fig.update_layout(barmode="group", height=440, legend=TOP_LEGEND, xaxis={"type": "category", "title": "Year"},
                       yaxis={"title": "Matched last-author papers", "rangemode": "tozero", **whole_number_ticks(peak)})
     st.plotly_chart(fig)
+    unavailable = [str(y) for y in YEARS if any(pd.isna(row[f"{prefix}_{y}"]) for prefix in ("CNS", "field", "elife", "nonCNS"))]
     st.caption(f"Years without a matched CNS paper: {row['CNS_gap_years']}. "
                "Non-CNS includes the two specialist-journal series and other journals; do not add all four series. "
-               "Empty bars represent n/a, not zero.")
+               "No bar means no matched paper"
+               + (f", except where counts are unavailable: {', '.join(unavailable)}." if unavailable else "."))
     render_profile(record, row)
     flags = [issue for issue in issue_rows if issue["Record"] == row.name]
     if flags:

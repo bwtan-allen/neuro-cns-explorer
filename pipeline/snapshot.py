@@ -14,7 +14,7 @@ from .profiles import (
 )
 from .storage import write_json
 from .taxonomy import TAG_METHOD_VERSION, retag_paper
-from .unified_recount import METHOD_VERSION, has_full_given_name, names_accepted, run_is_current
+from .unified_recount import METHOD_VERSION, identity_contradicted, run_is_current, usable_identity
 
 
 PREFIXES = ("cns", "noncns", "fieldtier", "elife")
@@ -170,7 +170,7 @@ def with_evidence(record, profile, result, years):
     Deciding again here would apply today's profile and rules to a search that never looked for today's candidates.
     """
     row = copy.deepcopy(record)
-    if record.get("identity_warning", "").startswith(("No usable full given-name alias", "The profile's names changed")):
+    if record.get("publication_model") == "unresolved-identity":
         row.pop("identity_warning", None)
     covered = {year for year in years if result["start_year"] <= year <= result["end_year"]}
     decisions = [{**retag_paper(paper), "match": paper["reason"], "given_name_warning": ""} for paper in result["papers"]]
@@ -204,6 +204,18 @@ def with_evidence(record, profile, result, years):
     return window_record(row, years)
 
 
+def published_run_is_current(record, profile):
+    """run_is_current() for a rebuild without the evidence database; whatever the record does not carry is outdated."""
+    try:
+        return not record["evidence_needs_refresh"] and run_is_current({
+            **record["count_coverage"], "method_version": record["count_method_version"], "query": record["count_query"],
+            "name_searches": record["recall_evidence"]["name_searches"],
+            "profile_fingerprint": matching_fingerprint(record["profile"]),
+        }, profile)
+    except KeyError:
+        return False
+
+
 def build_snapshot(source, registry, store=None, start_year=None, end_year=None):
     if not source["records"]:
         raise ValueError("The source roster is empty; refusing to replace the published snapshot.")
@@ -216,18 +228,18 @@ def build_snapshot(source, registry, store=None, start_year=None, end_year=None)
     for record in source["records"]:
         profile = profile_for(record, registry)
         row = profile_record(record, profile)
-        usable_identity = (any(has_full_given_name(alias["given"]) for alias in profile["aliases"])
-                           or profile["orcid"]["status"] == "source-backed")
+        usable = usable_identity(profile)
         result = store.result(profile["id"]) if store is not None else None
-        published = record.get("profile") if record.get("publication_model") == "unified-papers" else None
-        if result is None and record.get("publication_model") == "unified-papers":
-            row["evidence_needs_refresh"] = not published or matching_fingerprint(published) != matching_fingerprint(profile)
-        counted = ([paper for paper in result["papers"] if paper["decision"] == "included"] if result is not None
-                   else record.get("publications", []) if published else [])
-        # Papers counted under a name that the profile has since dropped may belong to someone else, so the counts
-        # stay unknown until the person is counted under the corrected name.
-        renamed = not names_accepted(profile, counted)
-        if renamed or not usable_identity:
+        if result is not None:
+            counted = [paper for paper in result["papers"] if paper["decision"] == "included"]
+        elif record.get("publication_model") == "unified-papers":
+            counted = record.get("publications", [])
+            row["evidence_needs_refresh"] = not published_run_is_current(record, profile)
+        else:
+            counted = []
+        # Papers counted under an identity that the profile has since dropped may belong to someone else, so the
+        # counts stay unknown until the person is counted under the corrected one.
+        if not usable or identity_contradicted(profile, counted):
             result = None
             if "legacy_counts" not in row:
                 row["legacy_counts"] = {
@@ -247,8 +259,8 @@ def build_snapshot(source, registry, store=None, start_year=None, end_year=None)
             row["publication_model"] = "unresolved-identity"
             row["yearly_coverage_explicit"] = True
             row["identity_warning"] = (
-                "The profile's names changed after these papers were counted; counts are unavailable until this person is counted again."
-                if renamed and usable_identity else
+                "The profile's name, ORCID, or paper overrides changed and no longer support every counted paper; "
+                "counts are unavailable until this person is counted again." if usable else
                 "No usable full given-name alias or sourced ORCID; legacy counts are archived, not treated as established matches.")
         records.append(with_evidence(row, profile, result, years) if result is not None else window_record(row, years))
     snapshot = {
@@ -333,7 +345,8 @@ def main(argv=None):
     parser.add_argument("--input", type=Path, default=ROOT / "neuro_stats.json")
     parser.add_argument("--output", type=Path, default=ROOT / "neuro_stats.json")
     parser.add_argument("--registry", type=Path, default=DEFAULT_REGISTRY)
-    parser.add_argument("--database", type=Path, default=DEFAULT_DATABASE)
+    parser.add_argument("--database", type=Path,
+                        help="Default: data/publications.sqlite3 or, without that file, the papers saved in --input.")
     parser.add_argument("--start-year", type=int)
     parser.add_argument("--end-year", type=int)
     parser.add_argument("--accept-losses-for", action="append", default=[], metavar="ID",
@@ -341,11 +354,14 @@ def main(argv=None):
     parser.add_argument("--accept-losses", action="store_true",
                         help="Skip the check for everyone; only for a reviewed change to the counting method.")
     args = parser.parse_args(argv)
+    if args.database is not None and not args.database.exists():
+        parser.error(f"There is no evidence database at {args.database}.")
+    database = args.database or DEFAULT_DATABASE
     with args.input.open(encoding="utf-8") as handle:
         source = json.load(handle)
     registry = load_registry(args.registry)
-    if args.database.exists():
-        with EvidenceStore(args.database, readonly=True) as store:
+    if database.exists():
+        with EvidenceStore(database, readonly=True) as store:
             snapshot = build_snapshot(source, registry, store, args.start_year, args.end_year)
     else:
         snapshot = build_snapshot(source, registry, None, args.start_year, args.end_year)

@@ -8,6 +8,7 @@ and works on its own copy of the evidence. --legacy-discovery retains the histor
 institution-discovery pipeline. Failed subprocesses stop snapshot publication.
 """
 import argparse
+import contextlib
 import os, sys, glob, json, shutil, subprocess
 import tempfile
 from collections import defaultdict
@@ -30,6 +31,21 @@ def run(script, *args, cwd=DATA):
 
 def run_module(module, *args):
     subprocess.run([sys.executable, "-m", module, *args], cwd=ROOT, check=True)
+
+
+@contextlib.contextmanager
+def preview_evidence(published, sidecar):
+    """Lend one preview at a time its own copy of the published evidence; keep that copy only if the preview works."""
+    staging = sidecar.with_name(sidecar.name + ".partial")
+    sidecar.parent.mkdir(parents=True, exist_ok=True)
+    staging.mkdir()
+    try:
+        if published.exists():
+            shutil.copyfile(published, staging / sidecar.name)
+        yield staging / sidecar.name
+        os.replace(staging / sidecar.name, sidecar)
+    finally:
+        shutil.rmtree(staging)
 
 
 def aggregate():
@@ -113,18 +129,6 @@ def main(argv=None):
         if partial and not preview and (start_year, end_year) != (window[0], window[-1]):
             parser.error("Refreshing selected researchers cannot change the published window, because everyone else "
                          "would become incomplete. Refresh the full roster, or preview with --output.")
-        database = Path(DATA) / "publications.sqlite3"
-        if preview:
-            # Start from the published evidence, never from an earlier preview, and keep that preview until this one works.
-            sidecar = args.output.with_name(args.output.stem + ".evidence.sqlite3")
-            staged = sidecar.with_name(sidecar.name + ".partial")
-            staged.parent.mkdir(parents=True, exist_ok=True)
-            staged.unlink(missing_ok=True)
-            if database.exists():
-                shutil.copyfile(database, staged)
-            database = staged
-        common = ["--registry", str(registry), "--database", str(database),
-                  "--start-year", str(start_year), "--end-year", str(end_year)]
         selected = []
         for name in args.name or []:
             selected.extend(["--name", name])
@@ -134,15 +138,22 @@ def main(argv=None):
             selected.extend(["--limit", str(args.limit)])
         if args.full:
             selected.append("--force")
-        log("unified all-journal recount (HHMI and non-HHMI use the same rules)")
-        run_module("pipeline.unified_recount", *common, *selected)
-        log("publishing registry-linked snapshot")
         accepted = [value for researcher_id in args.accept_losses_for for value in ("--accept-losses-for", researcher_id)]
-        run_module("pipeline.snapshot", *common, "--input", str(published), "--output", str(args.output),
-                   *accepted, *(["--accept-losses"] if args.accept_losses else []))
-        if preview:
-            os.replace(staged, sidecar)
-        else:
+        evidence = Path(DATA) / "publications.sqlite3"
+        sidecar = args.output.with_name(args.output.stem + ".evidence.sqlite3")
+        try:
+            with preview_evidence(evidence, sidecar) if preview else contextlib.nullcontext(evidence) as database:
+                common = ["--registry", str(registry), "--database", str(database),
+                          "--start-year", str(start_year), "--end-year", str(end_year)]
+                log("unified all-journal recount (HHMI and non-HHMI use the same rules)")
+                run_module("pipeline.unified_recount", *common, *selected)
+                log("publishing registry-linked snapshot")
+                run_module("pipeline.snapshot", *common, "--input", str(published), "--output", str(args.output),
+                           *accepted, *(["--accept-losses"] if args.accept_losses else []))
+        except FileExistsError as error:
+            parser.error(f"Another preview is using {error.filename}. If none is running, an earlier one was interrupted: "
+                         "delete that folder and try again.")
+        if not preview:
             run("make_exports.py")
         log("DONE")
         return 0

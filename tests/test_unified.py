@@ -416,7 +416,24 @@ class EvidenceAndWindowTests(unittest.TestCase):
         for row in (withdrawn, corrected, corrected_without_database):
             self.assertIsNone(row["cns_total"])
             self.assertEqual((row["publication_model"], row["publications"]), ("unresolved-identity", []))
-        self.assertIn("names changed", corrected["identity_warning"])
+        self.assertIn("no longer support every counted paper", corrected["identity_warning"])
+
+    def test_papers_counted_by_a_revoked_orcid_or_override_do_not_return_with_a_new_identity(self):
+        old, new = "0000-0002-1825-0097", "0000-0001-5109-3700"
+        namesake = paper("7", last_author_given="Xiaoxi", last_author_affiliations=["Elsewhere"], last_author_orcids=[old])
+        override = {"pmid": "7", "decision": "include", "reason": "reviewed", "sources": [SOURCE]}
+        for supported, revoked in (
+                ({"orcid": claim(old, "source-backed", [SOURCE])}, {"orcid": claim(new, "source-backed", [SOURCE])}),
+                ({"paper_overrides": [override]}, {"paper_overrides": []})):
+            with self.subTest(claim=list(supported)), EvidenceStore(self.database) as store:
+                self.profile.update(supported)
+                store.save(self.profile["id"], result(self.profile, [namesake]))
+                counted = build_snapshot(self.source, self.registry, store)
+                self.assertEqual(counted["records"][0]["cns_total"], 1)
+                self.profile.update(revoked)
+                for row in (build_snapshot(self.source, self.registry, store), build_snapshot(counted, self.registry)):
+                    self.assertIsNone(row["records"][0]["cns_total"])
+                    self.assertEqual(row["records"][0]["publications"], [])
 
     def test_changed_institution_keywords_make_a_saved_search_outdated(self):
         saved = result(self.profile, self.papers)
@@ -432,6 +449,17 @@ class EvidenceAndWindowTests(unittest.TestCase):
         current.pop("profile")
         row = build_snapshot({**self.source, "records": [current]}, self.registry)["records"][0]
         self.assertTrue(row["evidence_needs_refresh"])
+        self.profile["aliases"] = [{**claim("Xiaoxi Zhuang"), "given": "Xiaoxi", "family": "Zhuang"}]
+        row = build_snapshot({**self.source, "records": [current]}, self.registry)["records"][0]
+        self.assertEqual((row["publication_model"], row["cns_total"]), ("unresolved-identity", None))
+
+    def test_rebuilding_without_the_database_keeps_an_outdated_warning(self):
+        current = self.publish()
+        self.assertFalse(build_snapshot(current, self.registry)["records"][0]["evidence_needs_refresh"])
+        self.profile["affiliations"][0]["institution"] = "Stanford University"
+        for _ in range(2):
+            current = build_snapshot(current, self.registry)
+            self.assertTrue(current["records"][0]["evidence_needs_refresh"])
 
     def test_people_sharing_a_corrected_article_are_counted_again_in_the_same_run(self):
         other = {**copy.deepcopy(self.profile), "id": "pi_" + "a" * 32, "name": "Other Zhuang", "legacy_keys": []}
@@ -449,6 +477,14 @@ class EvidenceAndWindowTests(unittest.TestCase):
         with EvidenceStore(self.database, readonly=True) as store:
             self.assertEqual(store.outdated_runs(), [])
             self.assertEqual(store.result(other["id"])["papers"][0]["decision"], "excluded")
+
+        versions = iter(range(100))
+        def unstable(profile, *window):
+            return result(profile, [{**self.papers[0], "title": f"Version {next(versions)}"}])
+        with mock.patch.object(unified, "recount", side_effect=unstable), \
+                self.assertRaisesRegex(RuntimeError, "kept changing while they were counted.*Zhuang"):
+            unified.main(["--registry", str(path), "--database", str(self.database), "--id", self.profile["id"],
+                          "--start-year", "2019", "--end-year", "2020", "--force"])
 
     def test_recall_describes_the_whole_search_not_the_published_window(self):
         self.papers = [self.papers[0]]

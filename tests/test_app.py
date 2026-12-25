@@ -322,6 +322,11 @@ class AppTests(unittest.TestCase):
         self.app.radio(key="view").set_value("Researcher detail").run()
         self.assertFalse(self.app.exception)
         self.assertTrue(any("found no qualifying papers" in message.value for message in self.app.info))
+        self.assertTrue(any(item.value.endswith("No bar means no matched paper.") for item in self.app.caption))
+        partial = {**current, "cns_total": None, "cns_by_year": {"2019": 0, "2020": None}, "yearly_coverage_explicit": True}
+        self.data_path.write_text(json.dumps(snapshot(partial)), encoding="utf-8")
+        self.app.run()
+        self.assertTrue(any(item.value.endswith("except where counts are unavailable: 2020.") for item in self.app.caption))
 
     def test_window_updates_metrics_tags_and_actual_download_inputs(self):
         self.replace_snapshot(ui_snapshot(*discovery_records()))

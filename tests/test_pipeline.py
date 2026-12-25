@@ -236,8 +236,10 @@ class CacheAndRefreshTests(unittest.TestCase):
         root, commands = self.refresh("--limit", "3", "--output", "ROOT/preview.json")
         self.assertEqual(len(commands), 2)
         for command in commands:
-            self.assertEqual(self.option(command, "--database"), str(root / "preview.evidence.sqlite3.partial"))
+            self.assertEqual(self.option(command, "--database"),
+                             str(root / "preview.evidence.sqlite3.partial" / "preview.evidence.sqlite3"))
         self.assertEqual((root / "preview.evidence.sqlite3").read_bytes(), b"published evidence")
+        self.assertFalse((root / "preview.evidence.sqlite3.partial").exists())
         for destination in ("ROOT/data/researchers.json", "ROOT/exports/preview.json"):
             with self.subTest(destination=destination), self.assertRaises(SystemExit), mock.patch("sys.stderr"):
                 self.refresh("--limit", "3", "--output", destination)
@@ -257,6 +259,15 @@ class CacheAndRefreshTests(unittest.TestCase):
             with self.assertRaises(subprocess.CalledProcessError):
                 self.refresh("--limit", "3", "--output", str(Path(elsewhere) / "preview.json"))
             self.assertEqual(previous.read_bytes(), b"previous preview")
+            self.assertEqual([path.name for path in Path(elsewhere).iterdir()], [previous.name])
+
+    def test_two_previews_cannot_share_a_destination(self):
+        with tempfile.TemporaryDirectory() as elsewhere:
+            running = Path(elsewhere) / "preview.evidence.sqlite3.partial"
+            running.mkdir()
+            with self.assertRaises(SystemExit), mock.patch("sys.stderr"):
+                self.refresh("--limit", "3", "--output", str(Path(elsewhere) / "preview.json"))
+            self.assertTrue(running.exists())
 
     def test_relative_preview_path_belongs_to_the_caller_not_the_repository(self):
         with tempfile.TemporaryDirectory() as elsewhere, contextlib.chdir(elsewhere):
@@ -264,7 +275,7 @@ class CacheAndRefreshTests(unittest.TestCase):
             stale.write_bytes(b"earlier preview")
             _, commands = self.refresh("--limit", "3", "--output", "neuro_stats.json")
             self.assertEqual(self.option(commands[1], "--output"), str(Path(elsewhere).resolve() / "neuro_stats.json"))
-            self.assertEqual(self.option(commands[0], "--database"), str(Path(elsewhere).resolve() / stale) + ".partial")
+            self.assertEqual(Path(self.option(commands[0], "--database")).parent, Path(elsewhere).resolve() / f"{stale}.partial")
             self.assertEqual(stale.read_bytes(), b"published evidence")
 
     def test_missing_registry_does_not_fall_back_to_legacy_discovery(self):

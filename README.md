@@ -151,10 +151,12 @@ Each completed query retains its window, policy, method version, profile-input
 fingerprint, and retrieval date. The snapshot uses the decisions saved with each run and
 never decides again: today's rules or profile cannot be applied to a search that did not
 look for the same papers. Counts from an earlier method, search, or profile are marked as
-needing a refresh. If the profile no longer accepts a name that was counted, the counts
-become unknown until the person is counted again. When a refresh finds a correction to an
-article shared by several researchers, it counts the others again too. Every parsed article has an inclusion, exclusion,
-or unresolved decision with a reason. Publication metadata includes PMID, DOI,
+needing a refresh. If the profile's current names, ORCID, or paper overrides contradict a
+counted paper, the counts become unknown until the person is counted again. When a refresh
+finds a correction to an article shared by several researchers, it counts the others again
+too, and stops without publishing if the articles keep changing. Every parsed article has
+an inclusion, exclusion, or unresolved decision with a reason.
+Publication metadata includes PMID, DOI,
 title, journal, dates, last-author evidence, MeSH/keywords, and source URL.
 Contact email addresses are removed from newly parsed affiliation text.
 
@@ -379,6 +381,7 @@ indexing; later refreshes add them. A run limited by `--name`, `--id`, or `--lim
 cannot change the published window, because everyone else would become incomplete.
 Any other `--output` path outside `data/` and `exports/` is a preview. It starts from the
 published evidence, keeps its own copy beside the output, and leaves published files alone.
+Only one preview at a time can write to the same path.
 
 Recount caches expire after 30 days and invalidate on matching inputs, query
 policy, or method changes. A failed subprocess stops snapshot publication.
