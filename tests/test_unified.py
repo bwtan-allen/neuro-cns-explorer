@@ -424,8 +424,9 @@ class EvidenceAndWindowTests(unittest.TestCase):
         override = {"pmid": "7", "decision": "include", "reason": "reviewed", "sources": [SOURCE]}
         for supported, revoked in (
                 ({"orcid": claim(old, "source-backed", [SOURCE])}, {"orcid": claim(new, "source-backed", [SOURCE])}),
-                ({"paper_overrides": [override]}, {"paper_overrides": []})):
-            with self.subTest(claim=list(supported)), EvidenceStore(self.database) as store:
+                ({"paper_overrides": [override]}, {"paper_overrides": []}),
+                ({"paper_overrides": [override]}, {"paper_overrides": [{**override, "decision": "exclude"}]})):
+            with self.subTest(revoked=revoked), EvidenceStore(self.database) as store:
                 self.profile.update(supported)
                 store.save(self.profile["id"], result(self.profile, [namesake]))
                 counted = build_snapshot(self.source, self.registry, store)
@@ -447,6 +448,9 @@ class EvidenceAndWindowTests(unittest.TestCase):
     def test_a_published_record_without_a_profile_is_outdated_rather_than_an_error(self):
         current = self.publish()["records"][0]
         current.pop("profile")
+        for saved in current["publications"]:
+            for field in ("publication_types", "last_author_affiliations", "last_author_orcids"):
+                saved.pop(field)
         row = build_snapshot({**self.source, "records": [current]}, self.registry)["records"][0]
         self.assertTrue(row["evidence_needs_refresh"])
         self.profile["aliases"] = [{**claim("Xiaoxi Zhuang"), "given": "Xiaoxi", "family": "Zhuang"}]

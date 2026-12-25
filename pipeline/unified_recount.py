@@ -22,10 +22,6 @@ NAMESAKES_PER_YEAR = 20
 PUBLICATION_LAG_YEARS = 5
 REPAIR_ROUNDS = 5
 BAD_TYPES = pubmed.BAD_PUBTYPES | {"preprint"}
-IDENTITY_CONFLICTS = {
-    "conflicting_last_author_orcid", "different_last_author_family_name", "different_full_given_name",
-    "incomplete_given_name_metadata", "include_override_requires_last_author_family_alias",
-}
 COUNT_POLICY = (
     "All journals; last personal author (consortium names closing a byline are skipped); affiliation-scoped query plus "
     "full-name queries at any institution for names that are not too common; compatible given-name components "
@@ -223,10 +219,8 @@ def eligibility(paper, start_year, end_year):
     return None
 
 
-def decide(profile, paper, start_year, end_year):
-    ineligible = eligibility(paper, start_year, end_year)
-    if ineligible:
-        return ineligible
+def identity_decision(profile, paper):
+    """What overrides, ORCID, and names decide on their own; None when a full name matches and the affiliation decides."""
     override = next((item for item in profile["paper_overrides"] if str(item["pmid"]) == paper["pmid"]), None)
     if override:
         if override["decision"] == "include" and not any(
@@ -239,7 +233,7 @@ def decide(profile, paper, start_year, end_year):
     if orcid["status"] == "source-backed":
         target = normalize_orcid(orcid["value"])
         identifiers = set()
-        for identifier in paper["last_author_orcids"]:
+        for identifier in paper.get("last_author_orcids", []):
             try:
                 matched = normalize_orcid(identifier)
             except ValueError:
@@ -262,6 +256,13 @@ def decide(profile, paper, start_year, end_year):
         return "unresolved", "incomplete_given_name_metadata"
     if "matched" not in relations:
         return "excluded", "different_full_given_name"
+    return None
+
+
+def decide(profile, paper, start_year, end_year):
+    decided = eligibility(paper, start_year, end_year) or identity_decision(profile, paper)
+    if decided:
+        return decided
     if known_affiliation(profile, paper):
         return "included", "last_author_full_name_and_known_affiliation"
     return "unresolved", "full_name_matches_but_affiliation_unconfirmed"
@@ -319,8 +320,8 @@ def identity_contradicted(profile, papers):
 
     An affiliation that no longer matches is not a contradiction: it only makes the saved search outdated.
     """
-    return any(decide(profile, dict(paper), paper["year"], paper["year"])[1] in IDENTITY_CONFLICTS
-               for paper in papers if "last_author_given" in paper)
+    decisions = (identity_decision(profile, dict(paper)) for paper in papers if "last_author_given" in paper)
+    return any(decision is not None and decision[0] != "included" for decision in decisions)
 
 
 def reclassify(profile, result):
