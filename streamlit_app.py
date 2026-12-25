@@ -724,8 +724,8 @@ c2.metric("Award/cohort labels", int((f["N_awards"] > 0).sum()))
 c3.metric("Conflicting counts", int((f["Count_status"] == "Conflicting counts").sum()))
 checked = f["Count_check"].ne("Not assessed")
 c4.metric("Counts to check", int((checked & f["Count_check"].ne("")).sum()) if checked.any() else "n/a",
-          help="No matches, unconfirmed papers under the same name at another institution, or a name too common to search "
-               "fully. Only people counted with the current method and profile are assessed; n/a means that nobody is yet.")
+          help="No matches, papers under the same name whose addresses do not match the profile, or a name too common to "
+               "search fully. Only people counted with the current method and profile are assessed; n/a means that nobody is yet.")
 incomplete = int(f["Coverage_status"].eq("Incomplete selected window").sum())
 if incomplete:
     st.info(f"{incomplete} selected researchers lack complete "

@@ -176,10 +176,9 @@ def record_issues(record, years):
             linked = recall["unrecorded_sharing_orcid"]
             same_person = f" {linked} of them share an ORCID with a counted paper." if linked else ""
             add("Review", "unconfirmed_same_name",
-                f"{elsewhere} last-author papers carry this name at an institution the profile does not list for those years"
-                f"{examples}. "
-                f"They may belong to another researcher and are not counted.{same_person} "
-                "Record the institution if it is the same person.")
+                f"{elsewhere} last-author papers carry this name, but their addresses do not match an affiliation in the "
+                f"profile{examples}. They may belong to another researcher and are not counted.{same_person} "
+                "If it is the same person, record the institution.")
         if not recall["included"]:
             add("Review", "no_matched_papers",
                 f"No paper matched for {recall['start_year']}-{recall['end_year']}. A new lab, a different publishing name, "

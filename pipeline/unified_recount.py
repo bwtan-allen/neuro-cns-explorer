@@ -233,7 +233,7 @@ def identity_decision(profile, paper):
     if orcid["status"] == "source-backed":
         target = normalize_orcid(orcid["value"])
         identifiers = set()
-        for identifier in paper.get("last_author_orcids", []):
+        for identifier in paper["last_author_orcids"]:
             try:
                 matched = normalize_orcid(identifier)
             except ValueError:
@@ -318,9 +318,11 @@ def run_is_current(metadata, profile):
 def identity_contradicted(profile, papers):
     """Whether the profile's current names, ORCID, or overrides say that a counted paper is someone else's.
 
-    An affiliation that no longer matches is not a contradiction: it only makes the saved search outdated.
+    An affiliation that no longer matches is not a contradiction: it only makes the saved search outdated. A paper
+    saved without its author's name cannot be confirmed, so it counts as one.
     """
-    decisions = (identity_decision(profile, dict(paper)) for paper in papers if "last_author_given" in paper)
+    unrecorded = {"last_author_family": "", "last_author_given": "", "last_author_orcids": []}
+    decisions = (identity_decision(profile, {**unrecorded, **paper}) for paper in papers)
     return any(decision is not None and decision[0] != "included" for decision in decisions)
 
 

@@ -92,6 +92,13 @@ def window_record(record, years):
     return row
 
 
+def year_is_partial(records, year):
+    """Whether the year is still running, or a saved search that covers it ran before it was over."""
+    return year == datetime.date.today().year or any(
+        int(record["count_fetched_at"][:4]) <= year <= record["count_coverage"]["end_year"]
+        for record in records if record.get("count_fetched_at") and record.get("count_coverage"))
+
+
 def project_snapshot(snapshot, start_year=None, end_year=None):
     years = snapshot["years"]
     start_year = years[0] if start_year is None else start_year
@@ -100,7 +107,7 @@ def project_snapshot(snapshot, start_year=None, end_year=None):
     if not selected or start_year not in years or end_year not in years:
         raise ValueError("The selected window must be within the published snapshot.")
     return {**snapshot, "years": selected, "records": [window_record(record, selected) for record in snapshot["records"]],
-            "career_reference_year": selected[-1], "partial_calendar_year": selected[-1] == datetime.date.today().year}
+            "career_reference_year": selected[-1], "partial_calendar_year": year_is_partial(snapshot["records"], selected[-1])}
 
 
 def profile_record(record, profile):
@@ -272,10 +279,7 @@ def build_snapshot(source, registry, store=None, start_year=None, end_year=None)
         "generated": datetime.date.today().isoformat(),
         "generated_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
         "authorship_measure": "last-author matches, not verified corresponding authorship",
-        "career_reference_year": end_year,
-        # Also partial when any search ran before that year was over, however late the snapshot is built.
-        "partial_calendar_year": end_year == datetime.date.today().year or any(
-            int(record["count_fetched_at"][:4]) <= end_year for record in records if record.get("count_fetched_at")),
+        "career_reference_year": end_year, "partial_calendar_year": year_is_partial(records, end_year),
     }
     snapshot["coverage"] = {
         "registered": len(records),
@@ -348,12 +352,14 @@ def check_retention(previous, current, accepted=()):
 
 
 def check_coverage(previous, current):
-    """Refuse to replace known totals with unknown ones by publishing a window that was never searched."""
-    known = {record.get("researcher_id") for record in previous["records"] if record.get("cns_total") is not None}
-    unsearched = sum(record["researcher_id"] in known and record["publication_model"] == "unified-papers"
-                     and record["cns_total"] is None for record in current["records"])
-    if unsearched > 0.01 * len(known):
-        raise ValueError(f"Refusing to publish: {unsearched} researchers were not searched for all of {current['years'][0]}-"
+    """Refuse to replace known totals with a window that was not searched for everyone, or with a smaller roster."""
+    kept = {record["researcher_id"] for record in current["records"]
+            if record["cns_total"] is not None or record["publication_model"] == "unresolved-identity"}
+    lost = [record["name"] for record in previous["records"]
+            if record.get("researcher_id") and record.get("cns_total") is not None and record["researcher_id"] not in kept]
+    if lost:
+        raise ValueError(f"Refusing to publish: {len(lost)} researchers would lose their totals, including {', '.join(lost[:5])}. "
+                         f"They are missing from the input or were not searched for all of {current['years'][0]}-"
                          f"{current['years'][-1]}. Refresh the full roster for that window, or write a preview to a new path.")
 
 

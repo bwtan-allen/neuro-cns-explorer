@@ -1,6 +1,8 @@
+import contextlib
 import copy
 import datetime
 import json
+import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
@@ -11,7 +13,7 @@ from pipeline.data_quality import audit_dataset
 from pipeline.evidence import EvidenceStore
 from pipeline.profiles import claim, matching_fingerprint, migrate
 from pipeline.inst_keywords import keywords_for
-from pipeline.snapshot import build_snapshot, check_retention, main as snapshot_main, project_snapshot
+from pipeline.snapshot import build_snapshot, check_coverage, check_retention, main as snapshot_main, project_snapshot
 from pipeline.storage import write_json
 from pipeline.taxonomy import classify
 from pipeline import unified_recount as unified
@@ -458,6 +460,9 @@ class EvidenceAndWindowTests(unittest.TestCase):
                 saved.pop(field)
         row = build_snapshot({**self.source, "records": [current]}, self.registry)["records"][0]
         self.assertTrue(row["evidence_needs_refresh"])
+        nameless = [{key: value for key, value in saved.items() if key != "last_author_family"} for saved in current["publications"]]
+        self.assertFalse(unified.identity_contradicted(self.profile, current["publications"]))
+        self.assertTrue(unified.identity_contradicted(self.profile, nameless))
         self.profile["aliases"] = [{**claim("Xiaoxi Zhuang"), "given": "Xiaoxi", "family": "Zhuang"}]
         row = build_snapshot({**self.source, "records": [current]}, self.registry)["records"][0]
         self.assertEqual((row["publication_model"], row["cns_total"]), ("unresolved-identity", None))
@@ -590,11 +595,24 @@ class EvidenceAndWindowTests(unittest.TestCase):
         arguments = ["--input", str(root / "published.json"), "--registry", str(root / "registry.json"),
                      "--database", str(self.database), "--accept-losses"]
         for window in (["--end-year", "2021"], ["--start-year", "2021", "--end-year", "2021"]):
-            with self.subTest(window=window), self.assertRaisesRegex(ValueError, "not searched for all of"):
+            with self.subTest(window=window), self.assertRaisesRegex(ValueError, "would lose their totals.*Xiaowei Zhuang"):
                 snapshot_main([*arguments, *window, "--output", str(root / "published.json")])
+        published = json.loads(before)
+        absent = {**published["records"][0], "researcher_id": "pi_" + "b" * 32, "name": "Left Out", "publications": []}
+        check_coverage(published, published)
+        with self.assertRaisesRegex(ValueError, "1 researchers would lose their totals, including Left Out"):
+            check_coverage({**published, "records": [*published["records"], absent]}, published)
         self.assertEqual((root / "published.json").read_bytes(), before)
         snapshot_main([*arguments, "--end-year", "2021", "--output", str(root / "preview.json")])
         self.assertIsNone(json.loads((root / "preview.json").read_text())["records"][0]["cns_total"])
+
+    def test_a_recount_cannot_change_the_evidence_while_a_snapshot_reads_it(self):
+        self.publish()
+        with EvidenceStore(self.database, readonly=True) as reader, \
+                contextlib.closing(sqlite3.connect(self.database, timeout=0)) as writer:
+            reader.outdated_runs()
+            with self.assertRaisesRegex(sqlite3.OperationalError, "locked"), writer:
+                writer.execute("UPDATE researcher_runs SET metadata = '{}'")
 
     def test_a_search_made_before_its_last_year_ended_stays_partial(self):
         saved = {**result(self.profile, self.papers), "fetched_at": "2020-12-10T00:00:00+00:00"}
@@ -606,7 +624,10 @@ class EvidenceAndWindowTests(unittest.TestCase):
             self.assertTrue(unified.cache_current(saved, self.profile, 2019, 2019))
         with EvidenceStore(self.database) as store:
             store.save(self.profile["id"], saved)
-            self.assertTrue(build_snapshot(self.source, self.registry, store)["partial_calendar_year"])
+            longer = build_snapshot(self.source, self.registry, store, 2019, 2021)
+            self.assertFalse(longer["partial_calendar_year"])
+            for partial in (build_snapshot(self.source, self.registry, store), project_snapshot(longer, 2019, 2020)):
+                self.assertTrue(partial["partial_calendar_year"])
             self.assertFalse(build_snapshot(self.source, self.registry, store, 2019, 2019)["partial_calendar_year"])
 
     def test_empty_roster_cannot_replace_a_published_snapshot(self):

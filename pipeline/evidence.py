@@ -15,6 +15,7 @@ class EvidenceStore:
         self.path = Path(path)
         if readonly:
             self.connection = sqlite3.connect(self.path.resolve().as_uri() + "?mode=ro", uri=True, timeout=30)
+            self.connection.execute("BEGIN")  # One consistent view, even if a recount commits while a snapshot is built.
         else:
             self.path.parent.mkdir(parents=True, exist_ok=True)
             self.connection = sqlite3.connect(str(self.path), timeout=30)
