@@ -4282,9 +4282,22 @@
     }
    ],
    "orcid": {
-    "value": null,
-    "status": "unknown",
-    "sources": [],
+    "value": "0000-0003-1083-1919",
+    "status": "source-backed",
+    "sources": [
+     {
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40866712/",
+      "accessed": "2026-12-27",
+      "supports": "Lists Doris Y Tsao, University of California, with ORCID 0000-0003-1083-1919, as last author.",
+      "pmid": "40866712"
+     },
+     {
+      "url": "https://pubmed.ncbi.nlm.nih.gov/33144718/",
+      "accessed": "2026-12-27",
+      "supports": "Lists Doris Y Tsao, California Institute of Technology, with ORCID 0000-0003-1083-1919, as last author.",
+      "pmid": "33144718"
+     }
+    ],
     "note": ""
    },
    "affiliations": [
@@ -4297,6 +4310,28 @@
      "start_year": null,
      "end_year": null,
      "current": null
+    },
+    {
+     "value": "California Institute of Technology",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://www.kavliprize.org/bio/doris-tsao",
+       "accessed": "2026-12-27",
+       "supports": "Says she joined the faculty of Caltech in 2009 and moved to the University of California, Berkeley in 2021."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/33144718/",
+       "accessed": "2026-12-27",
+       "supports": "Lists Doris Y Tsao, California Institute of Technology, with ORCID 0000-0003-1083-1919, as last author.",
+       "pmid": "33144718"
+      }
+     ],
+     "note": "",
+     "institution": "California Institute of Technology",
+     "start_year": 2009,
+     "end_year": 2021,
+     "current": false
     }
    ],
    "career": {
@@ -4612,9 +4647,21 @@
     }
    ],
    "orcid": {
-    "value": null,
-    "status": "unknown",
-    "sources": [],
+    "value": "0000-0001-5980-8029",
+    "status": "source-backed",
+    "sources": [
+     {
+      "url": "https://orcid.org/0000-0001-5980-8029",
+      "accessed": "2026-12-27",
+      "supports": "Lists employment at University of Oregon."
+     },
+     {
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40163536/",
+      "accessed": "2026-12-27",
+      "supports": "Lists Chris Q Doe, University of Oregon, with ORCID 0000-0001-5980-8029, as last author.",
+      "pmid": "40163536"
+     }
+    ],
     "note": ""
    },
    "affiliations": [
@@ -7137,6 +7184,21 @@
      "note": "",
      "given": "Albert",
      "family": "Lee"
+    },
+    {
+     "value": "Albert K Lee",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/33357380/",
+       "accessed": "2026-12-27",
+       "supports": "Lists Albert K Lee, Janelia Research Campus, with ORCID 0000-0003-4332-8332, as last author.",
+       "pmid": "33357380"
+      }
+     ],
+     "note": "Publishing name; the display name is unchanged.",
+     "given": "Albert K",
+     "family": "Lee"
     }
    ],
    "orcid": {
@@ -7148,13 +7210,41 @@
    "affiliations": [
     {
      "value": "Beth Israel Deaconess Medical Center",
-     "status": "unreviewed",
-     "sources": [],
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://www.hhmi.org/scientists/albert-lee",
+       "accessed": "2026-12-27",
+       "supports": "Says he is a principal investigator in neurology at Beth Israel Deaconess Medical Center; the profile covers 2023 to the present."
+      }
+     ],
      "note": "",
      "institution": "Beth Israel Deaconess Medical Center",
-     "start_year": null,
+     "start_year": 2023,
      "end_year": null,
-     "current": null
+     "current": true
+    },
+    {
+     "value": "Janelia Research Campus",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://www.hhmi.org/scientists/albert-lee",
+       "accessed": "2026-12-27",
+       "supports": "Says he was a group leader at HHMI's Janelia Research Campus from 2008 to 2023."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/33357380/",
+       "accessed": "2026-12-27",
+       "supports": "Lists Albert K Lee, Janelia Research Campus, with ORCID 0000-0003-4332-8332, as last author.",
+       "pmid": "33357380"
+      }
+     ],
+     "note": "",
+     "institution": "Janelia Research Campus",
+     "start_year": 2008,
+     "end_year": 2023,
+     "current": false
     }
    ],
    "career": {
@@ -8380,9 +8470,21 @@
     }
    ],
    "orcid": {
-    "value": null,
-    "status": "unknown",
-    "sources": [],
+    "value": "0000-0002-9764-6961",
+    "status": "source-backed",
+    "sources": [
+     {
+      "url": "https://orcid.org/0000-0002-9764-6961",
+      "accessed": "2026-12-27",
+      "supports": "Lists employment at Massachusetts Institute of Technology."
+     },
+     {
+      "url": "https://pubmed.ncbi.nlm.nih.gov/39746908/",
+      "accessed": "2026-12-27",
+      "supports": "Lists Mehrdad Jazayeri, Massachusetts Institute of Technology, with ORCID 0000-0002-9764-6961, as last author.",
+      "pmid": "39746908"
+     }
+    ],
     "note": ""
    },
    "affiliations": [
@@ -8868,6 +8970,28 @@
      "sources": [],
      "note": "",
      "institution": "Stanford University",
+     "start_year": null,
+     "end_year": null,
+     "current": null
+    },
+    {
+     "value": "SLAC National Accelerator Laboratory",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://faculty.slac.stanford.edu/person/axel-brunger",
+       "accessed": "2026-12-27",
+       "supports": "Lists him on the SLAC faculty, as professor of photon science among his Stanford appointments."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/30821711/",
+       "accessed": "2026-12-27",
+       "supports": "Lists Axel T Brunger, SLAC National Accelerator Laboratory, with ORCID 0000-0001-5121-2036, as last author.",
+       "pmid": "30821711"
+      }
+     ],
+     "note": "Held alongside the main institution, which stays the displayed one.",
+     "institution": "SLAC National Accelerator Laboratory",
      "start_year": null,
      "end_year": null,
      "current": null
@@ -23868,8 +23992,20 @@
    ],
    "orcid": {
     "value": "0000-0001-5398-4400",
-    "status": "unreviewed",
-    "sources": [],
+    "status": "source-backed",
+    "sources": [
+     {
+      "url": "https://orcid.org/0000-0001-5398-4400",
+      "accessed": "2026-12-27",
+      "supports": "Lists employment at University of Pennsylvania."
+     },
+     {
+      "url": "https://pubmed.ncbi.nlm.nih.gov/39747580/",
+      "accessed": "2026-12-27",
+      "supports": "Lists Shelley L Berger, University of Pennsylvania, with ORCID 0000-0001-5398-4400, as last author.",
+      "pmid": "39747580"
+     }
+    ],
     "note": ""
    },
    "affiliations": [
@@ -26385,6 +26521,28 @@
      "start_year": null,
      "end_year": null,
      "current": null
+    },
+    {
+     "value": "Chan Zuckerberg Biohub",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://med.stanford.edu/profiles/alice-ting",
+       "accessed": "2026-12-27",
+       "supports": "Lists her as professor at Stanford University and, from 2017 to the present, as investigator at the Chan Zuckerberg Biohub San Francisco."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/35876794/",
+       "accessed": "2026-12-27",
+       "supports": "Lists Alice Y Ting, Chan Zuckerberg Biohub, with ORCID 0000-0002-8277-5226, as last author.",
+       "pmid": "35876794"
+      }
+     ],
+     "note": "Held alongside the main institution, which stays the displayed one.",
+     "institution": "Chan Zuckerberg Biohub",
+     "start_year": 2017,
+     "end_year": null,
+     "current": null
     }
    ],
    "career": {
@@ -27481,6 +27639,50 @@
      "start_year": null,
      "end_year": null,
      "current": null
+    },
+    {
+     "value": "F. Hoffmann-La Roche",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://ch.linkedin.com/in/azad-bonni-2a7779120",
+       "accessed": "2026-12-27",
+       "supports": "Names him global head of neurology product development at Roche-Genentech."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/40646322/",
+       "accessed": "2026-12-27",
+       "supports": "Lists Azad Bonni, F. Hoffmann-La Roche, as last author.",
+       "pmid": "40646322"
+      }
+     ],
+     "note": "The company's name as written in author addresses.",
+     "institution": "F. Hoffmann-La Roche",
+     "start_year": null,
+     "end_year": null,
+     "current": true
+    },
+    {
+     "value": "Roche Pharma Research and Early Development",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://pharmaboardroom.com/interviews/azad-bonni-svp-and-global-head-of-neuroscience-and-rare-diseases-pred-roche/",
+       "accessed": "2026-12-27",
+       "supports": "In May 2025, names him head of neuroscience and rare diseases at Roche Pharma Research and Early Development."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/35545673/",
+       "accessed": "2026-12-27",
+       "supports": "Lists Azad Bonni, Roche Pharma Research and Early Development, with ORCID 0000-0003-1391-1500, as last author.",
+       "pmid": "35545673"
+      }
+     ],
+     "note": "An earlier role within Roche. The cited paper also lists Washington University, which links the two positions. His papers carry two different ORCIDs, so none is confirmed here.",
+     "institution": "Roche Pharma Research and Early Development",
+     "start_year": null,
+     "end_year": null,
+     "current": false
     }
    ],
    "career": {
@@ -27509,7 +27711,26 @@
     "note": ""
    },
    "awards": [],
-   "paper_overrides": [],
+   "paper_overrides": [
+    {
+     "pmid": "31235645",
+     "decision": "include",
+     "reason": "The address is cut off after 'Department of Neuroscience, and'; the ORCID is the one on his counted Washington University papers.",
+     "sources": [
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/31235645/",
+       "accessed": "2026-12-27",
+       "supports": "Prints ORCID 0000-0003-1391-1500 for the last author, Azad Bonni."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/35545673/",
+       "accessed": "2026-12-27",
+       "supports": "Lists Azad Bonni, Washington University, with ORCID 0000-0003-1391-1500, as last author.",
+       "pmid": "35545673"
+      }
+     ]
+    }
+   ],
    "legacy_snapshot": "2026-09-01",
    "contribution_review": {
     "status": "complete",
@@ -27948,8 +28169,20 @@
    ],
    "orcid": {
     "value": "0000-0002-7905-2000",
-    "status": "unreviewed",
-    "sources": [],
+    "status": "source-backed",
+    "sources": [
+     {
+      "url": "https://orcid.org/0000-0002-7905-2000",
+      "accessed": "2026-12-27",
+      "supports": "Lists employment at Icahn School of Medicine at Mount Sinai."
+     },
+     {
+      "url": "https://pubmed.ncbi.nlm.nih.gov/39903810/",
+      "accessed": "2026-12-27",
+      "supports": "Lists Eric J Nestler, Icahn School of Medicine at Mount Sinai, with ORCID 0000-0002-7905-2000, as last author.",
+      "pmid": "39903810"
+     }
+    ],
     "note": ""
    },
    "affiliations": [
@@ -28753,8 +28986,20 @@
    ],
    "orcid": {
     "value": "0000-0002-6365-4867",
-    "status": "unreviewed",
-    "sources": [],
+    "status": "source-backed",
+    "sources": [
+     {
+      "url": "https://orcid.org/0000-0002-6365-4867",
+      "accessed": "2026-12-27",
+      "supports": "Lists employment at UCSF Medical Center."
+     },
+     {
+      "url": "https://pubmed.ncbi.nlm.nih.gov/38669574/",
+      "accessed": "2026-12-27",
+      "supports": "Lists David Julius, University of California, San Francisco, with ORCID 0000-0002-6365-4867, as last author.",
+      "pmid": "38669574"
+     }
+    ],
     "note": ""
    },
    "affiliations": [
@@ -28931,9 +29176,21 @@
     }
    ],
    "orcid": {
-    "value": null,
-    "status": "unknown",
-    "sources": [],
+    "value": "0000-0002-2238-4186",
+    "status": "source-backed",
+    "sources": [
+     {
+      "url": "https://orcid.org/0000-0002-2238-4186",
+      "accessed": "2026-12-27",
+      "supports": "Lists employment at University of California, San Francisco."
+     },
+     {
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40593509/",
+      "accessed": "2026-12-27",
+      "supports": "Lists Vikaas S Sohal, University of California, San Francisco, with ORCID 0000-0002-2238-4186, as last author.",
+      "pmid": "40593509"
+     }
+    ],
     "note": ""
    },
    "affiliations": [
@@ -33599,9 +33856,22 @@
     }
    ],
    "orcid": {
-    "value": null,
-    "status": "unknown",
-    "sources": [],
+    "value": "0000-0003-4182-1481",
+    "status": "source-backed",
+    "sources": [
+     {
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41249838/",
+      "accessed": "2026-12-27",
+      "supports": "Lists Mark H Tuszynski, University of California, with ORCID 0000-0003-4182-1481, as last author.",
+      "pmid": "41249838"
+     },
+     {
+      "url": "https://pubmed.ncbi.nlm.nih.gov/36604586/",
+      "accessed": "2026-12-27",
+      "supports": "Lists Mark H Tuszynski, University of California, with ORCID 0000-0003-4182-1481, as last author.",
+      "pmid": "36604586"
+     }
+    ],
     "note": ""
    },
    "affiliations": [
@@ -33611,6 +33881,29 @@
      "sources": [],
      "note": "",
      "institution": "University of California, San Diego",
+     "start_year": null,
+     "end_year": null,
+     "current": null
+    },
+    {
+     "value": "VA San Diego Healthcare System",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/28825600/",
+       "accessed": "2026-12-27",
+       "supports": "Lists Mark H Tuszynski, VA San Diego Healthcare System, as last author.",
+       "pmid": "28825600"
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/26903653/",
+       "accessed": "2026-12-27",
+       "supports": "Lists Mark H Tuszynski, Veterans Administration Medical Center, San Diego, as last author.",
+       "pmid": "26903653"
+      }
+     ],
+     "note": "Held alongside the main institution, which stays the displayed one. The second paper lists the hospital and the University of California, San Diego together.",
+     "institution": "VA San Diego Healthcare System",
      "start_year": null,
      "end_year": null,
      "current": null
@@ -40086,8 +40379,20 @@
    ],
    "orcid": {
     "value": "0000-0002-5404-1997",
-    "status": "unreviewed",
-    "sources": [],
+    "status": "source-backed",
+    "sources": [
+     {
+      "url": "https://orcid.org/0000-0002-5404-1997",
+      "accessed": "2026-12-27",
+      "supports": "Lists employment at Icahn School of Medicine at Mount Sinai."
+     },
+     {
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40044684/",
+      "accessed": "2026-12-27",
+      "supports": "Lists Benjamin K Chen, Icahn School of Medicine at Mount Sinai, with ORCID 0000-0002-5404-1997, as last author.",
+      "pmid": "40044684"
+     }
+    ],
     "note": ""
    },
    "affiliations": [
@@ -40418,6 +40723,50 @@
      "note": "",
      "institution": "Harvard (FAS)",
      "start_year": null,
+     "end_year": null,
+     "current": null
+    },
+    {
+     "value": "Broad Institute",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://www.broadinstitute.org/bios/evan-macosko",
+       "accessed": "2026-12-27",
+       "supports": "Says he is a core institute member of the Broad Institute and associate professor at Harvard Medical School."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/36881930/",
+       "accessed": "2026-12-27",
+       "supports": "Lists Evan Z Macosko, Broad Institute, with ORCID 0000-0002-2794-5165, as last author.",
+       "pmid": "36881930"
+      }
+     ],
+     "note": "",
+     "institution": "Broad Institute",
+     "start_year": null,
+     "end_year": null,
+     "current": true
+    },
+    {
+     "value": "Massachusetts General Hospital",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://orcid.org/0000-0002-2794-5165",
+       "accessed": "2026-12-27",
+       "supports": "Lists employment as assistant professor at Massachusetts General Hospital from 2016."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/36881930/",
+       "accessed": "2026-12-27",
+       "supports": "Lists Evan Z Macosko, Massachusetts General Hospital, with ORCID 0000-0002-2794-5165, as last author.",
+       "pmid": "36881930"
+      }
+     ],
+     "note": "",
+     "institution": "Massachusetts General Hospital",
+     "start_year": 2016,
      "end_year": null,
      "current": null
     }
@@ -41985,6 +42334,28 @@
      "start_year": null,
      "end_year": null,
      "current": null
+    },
+    {
+     "value": "Lawrence Berkeley National Laboratory",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://biosciences.lbl.gov/profiles/daniel-l-minor/",
+       "accessed": "2026-12-27",
+       "supports": "Lists him as a faculty scientist in Molecular Biophysics and Integrated Bioimaging."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/30089357/",
+       "accessed": "2026-12-27",
+       "supports": "Lists Daniel L Minor, Lawrence Berkeley National Laboratory, with ORCID 0000-0002-5998-4214, as last author.",
+       "pmid": "30089357"
+      }
+     ],
+     "note": "Held alongside the main institution, which stays the displayed one.",
+     "institution": "Lawrence Berkeley National Laboratory",
+     "start_year": null,
+     "end_year": null,
+     "current": null
     }
    ],
    "career": {
@@ -43443,6 +43814,28 @@
      "start_year": null,
      "end_year": null,
      "current": null
+    },
+    {
+     "value": "Oregon Health & Science University",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://psychiatry.uw.edu/profile/jeff-iliff/",
+       "accessed": "2026-12-27",
+       "supports": "Says his group previously worked at OHSU, before the University of Washington."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/30120299/",
+       "accessed": "2026-12-27",
+       "supports": "Lists Jeffrey J Iliff, Oregon Health & Science University, with ORCID 0000-0002-6910-0080, as last author.",
+       "pmid": "30120299"
+      }
+     ],
+     "note": "Exact dates are not asserted.",
+     "institution": "Oregon Health & Science University",
+     "start_year": null,
+     "end_year": null,
+     "current": false
     }
    ],
    "career": {
@@ -47212,6 +47605,28 @@
      "start_year": null,
      "end_year": null,
      "current": null
+    },
+    {
+     "value": "Columbia University",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://orcid.org/0000-0002-7921-2617",
+       "accessed": "2026-12-27",
+       "supports": "Lists employment as professor at Columbia University from 2020 to the present, after Yale University from 2000 to 2020."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/37962895/",
+       "accessed": "2026-12-27",
+       "supports": "Lists Sabrina Diano, Columbia University, with ORCID 0000-0002-7921-2617, as last author.",
+       "pmid": "37962895"
+      }
+     ],
+     "note": "",
+     "institution": "Columbia University",
+     "start_year": 2020,
+     "end_year": null,
+     "current": true
     }
    ],
    "career": {
@@ -47716,9 +48131,22 @@
     }
    ],
    "orcid": {
-    "value": null,
-    "status": "unknown",
-    "sources": [],
+    "value": "0000-0001-9805-7600",
+    "status": "source-backed",
+    "sources": [
+     {
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40523942/",
+      "accessed": "2026-12-27",
+      "supports": "Lists Abigail L Person, University of Colorado, with ORCID 0000-0001-9805-7600, as last author.",
+      "pmid": "40523942"
+     },
+     {
+      "url": "https://pubmed.ncbi.nlm.nih.gov/37248339/",
+      "accessed": "2026-12-27",
+      "supports": "Lists Abigail L Person, University of Colorado, with ORCID 0000-0001-9805-7600, as last author.",
+      "pmid": "37248339"
+     }
+    ],
     "note": ""
    },
    "affiliations": [
@@ -48605,9 +49033,21 @@
     }
    ],
    "orcid": {
-    "value": null,
-    "status": "unknown",
-    "sources": [],
+    "value": "0000-0001-8241-8002",
+    "status": "source-backed",
+    "sources": [
+     {
+      "url": "https://orcid.org/0000-0001-8241-8002",
+      "accessed": "2026-12-27",
+      "supports": "Lists employment at Harvard Medical School."
+     },
+     {
+      "url": "https://pubmed.ncbi.nlm.nih.gov/29513217/",
+      "accessed": "2026-12-27",
+      "supports": "Lists Matthew Y Pecot, Harvard Medical School, with ORCID 0000-0001-8241-8002, as last author.",
+      "pmid": "29513217"
+     }
+    ],
     "note": ""
    },
    "affiliations": [
@@ -50538,6 +50978,28 @@
      "start_year": null,
      "end_year": null,
      "current": null
+    },
+    {
+     "value": "Harvard University",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://orcid.org/0000-0002-2706-4077",
+       "accessed": "2026-12-27",
+       "supports": "Lists employment as Bauer Fellow at Harvard University from 2012 to 2017, before Stanford University."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/28057832/",
+       "accessed": "2026-12-27",
+       "supports": "Lists Lauren A O'Connell, Harvard University, with ORCID 0000-0002-2706-4077, as last author.",
+       "pmid": "28057832"
+      }
+     ],
+     "note": "",
+     "institution": "Harvard University",
+     "start_year": 2012,
+     "end_year": 2017,
+     "current": false
     }
    ],
    "career": {
@@ -51478,6 +51940,21 @@
      "note": "",
      "given": "Laura",
      "family": "Lewis"
+    },
+    {
+     "value": "Laura D Lewis",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/40972104/",
+       "accessed": "2026-12-27",
+       "supports": "Lists Laura D Lewis, Massachusetts Institute of Technology, with ORCID 0000-0002-4003-0277, as last author.",
+       "pmid": "40972104"
+      }
+     ],
+     "note": "Publishing name; the display name is unchanged.",
+     "given": "Laura D",
+     "family": "Lewis"
     }
    ],
    "orcid": {
@@ -51496,6 +51973,28 @@
      "start_year": null,
      "end_year": null,
      "current": null
+    },
+    {
+     "value": "Massachusetts Institute of Technology",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://orcid.org/0000-0002-4003-0277",
+       "accessed": "2026-12-27",
+       "supports": "Lists current employment at the Massachusetts Institute of Technology."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/40972104/",
+       "accessed": "2026-12-27",
+       "supports": "Lists Laura D Lewis, Massachusetts Institute of Technology, with ORCID 0000-0002-4003-0277, as last author.",
+       "pmid": "40972104"
+      }
+     ],
+     "note": "",
+     "institution": "Massachusetts Institute of Technology",
+     "start_year": null,
+     "end_year": null,
+     "current": true
     }
    ],
    "career": {
@@ -52455,9 +52954,21 @@
     }
    ],
    "orcid": {
-    "value": null,
-    "status": "unknown",
-    "sources": [],
+    "value": "0000-0002-5832-8522",
+    "status": "source-backed",
+    "sources": [
+     {
+      "url": "https://chemistry.berkeley.edu/people/markita-landry",
+      "accessed": "2026-12-27",
+      "supports": "Her UC Berkeley faculty page links this ORCID."
+     },
+     {
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40112105/",
+      "accessed": "2026-12-27",
+      "supports": "Lists Markita P Landry, University of California, with ORCID 0000-0002-5832-8522, as last author.",
+      "pmid": "40112105"
+     }
+    ],
     "note": ""
    },
    "affiliations": [
@@ -52467,6 +52978,28 @@
      "sources": [],
      "note": "",
      "institution": "University of California, Berkeley",
+     "start_year": null,
+     "end_year": null,
+     "current": null
+    },
+    {
+     "value": "Chan Zuckerberg Biohub",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://vcresearch.berkeley.edu/faculty/markita-landry",
+       "accessed": "2026-12-27",
+       "supports": "Says she is a professor at UC Berkeley and a Chan Zuckerberg Biohub Investigator."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/30350638/",
+       "accessed": "2026-12-27",
+       "supports": "Lists Markita P Landry, Biohub, with ORCID 0000-0002-5832-8522, as last author.",
+       "pmid": "30350638"
+      }
+     ],
+     "note": "Held alongside the main institution, which stays the displayed one.",
+     "institution": "Chan Zuckerberg Biohub",
      "start_year": null,
      "end_year": null,
      "current": null
@@ -53188,6 +53721,28 @@
      "start_year": null,
      "end_year": null,
      "current": null
+    },
+    {
+     "value": "University of Pennsylvania",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://orcid.org/0000-0003-2120-0063",
+       "accessed": "2026-12-27",
+       "supports": "Lists employment as assistant professor at the University of Pennsylvania from 2018 to 2021, before Columbia University."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/32066827/",
+       "accessed": "2026-12-27",
+       "supports": "Lists Ishmail Abdus-Saboor, University of Pennsylvania, with ORCID 0000-0003-2120-0063, as last author.",
+       "pmid": "32066827"
+      }
+     ],
+     "note": "",
+     "institution": "University of Pennsylvania",
+     "start_year": 2018,
+     "end_year": 2021,
+     "current": false
     }
    ],
    "career": {
@@ -53935,6 +54490,28 @@
      "start_year": null,
      "end_year": null,
      "current": null
+    },
+    {
+     "value": "Stanford University",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://labs.einsteinmed.edu/kurshan/lab-members/",
+       "accessed": "2026-12-27",
+       "supports": "Says she did her postdoctoral work at Stanford University in Kang Shen's laboratory."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/29160205/",
+       "accessed": "2026-12-27",
+       "supports": "Lists Peri T Kurshan, Stanford University, with ORCID 0000-0001-6267-7103, as last author.",
+       "pmid": "29160205"
+      }
+     ],
+     "note": "Postdoctoral work.",
+     "institution": "Stanford University",
+     "start_year": null,
+     "end_year": 2019,
+     "current": false
     }
    ],
    "career": {
@@ -55305,6 +55882,55 @@
      "start_year": null,
      "end_year": null,
      "current": null
+    },
+    {
+     "value": "California Institute of Technology",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://www.kennedylab.org/lab-members",
+       "accessed": "2026-12-27",
+       "supports": "Says she trained as a postdoc in David Anderson's laboratory at Caltech, opened her laboratory at Northwestern University in 2020, and moved to Scripps Research in 2024."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/34846301/",
+       "accessed": "2026-12-27",
+       "supports": "Lists Ann Kennedy, California Institute of Technology, with ORCID 0000-0002-3782-0518, as last author.",
+       "pmid": "34846301"
+      }
+     ],
+     "note": "Postdoctoral work.",
+     "institution": "California Institute of Technology",
+     "start_year": null,
+     "end_year": 2020,
+     "current": false
+    },
+    {
+     "value": "Scripps Research",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://orcid.org/0000-0002-3782-0518",
+       "accessed": "2026-12-27",
+       "supports": "Lists employment as associate professor at Scripps Research from 2024 to the present."
+      },
+      {
+       "url": "https://www.kennedylab.org/lab-members",
+       "accessed": "2026-12-27",
+       "supports": "Says she moved to Scripps Research in 2024."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/40835754/",
+       "accessed": "2026-12-27",
+       "supports": "Lists Ann Kennedy, Scripps Research, with ORCID 0000-0002-3782-0518, as last author.",
+       "pmid": "40835754"
+      }
+     ],
+     "note": "",
+     "institution": "Scripps Research",
+     "start_year": 2024,
+     "end_year": null,
+     "current": true
     }
    ],
    "career": {
@@ -59575,9 +60201,21 @@
     }
    ],
    "orcid": {
-    "value": null,
-    "status": "unknown",
-    "sources": [],
+    "value": "0000-0001-6165-7696",
+    "status": "source-backed",
+    "sources": [
+     {
+      "url": "https://orcid.org/0000-0001-6165-7696",
+      "accessed": "2026-12-27",
+      "supports": "Lists employment at Harvard University."
+     },
+     {
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40067954/",
+      "accessed": "2026-12-27",
+      "supports": "Lists Benjamin L de Bivort, Harvard University, with ORCID 0000-0001-6165-7696, as last author.",
+      "pmid": "40067954"
+     }
+    ],
     "note": ""
    },
    "affiliations": [
@@ -61292,9 +61930,21 @@
     }
    ],
    "orcid": {
-    "value": null,
-    "status": "unknown",
-    "sources": [],
+    "value": "0000-0001-5260-8972",
+    "status": "source-backed",
+    "sources": [
+     {
+      "url": "https://orcid.org/0000-0001-5260-8972",
+      "accessed": "2026-12-27",
+      "supports": "Lists employment at UCSF."
+     },
+     {
+      "url": "https://pubmed.ncbi.nlm.nih.gov/35524141/",
+      "accessed": "2026-12-27",
+      "supports": "Lists Xin Duan, University of California, with ORCID 0000-0001-5260-8972, as last author.",
+      "pmid": "35524141"
+     }
+    ],
     "note": ""
    },
    "affiliations": [
@@ -71538,9 +72188,21 @@
     }
    ],
    "orcid": {
-    "value": null,
-    "status": "unknown",
-    "sources": [],
+    "value": "0000-0002-6674-610X",
+    "status": "source-backed",
+    "sources": [
+     {
+      "url": "https://orcid.org/0000-0002-6674-610X",
+      "accessed": "2026-12-27",
+      "supports": "Lists employment at University of California, San Francisco."
+     },
+     {
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40879335/",
+      "accessed": "2026-12-27",
+      "supports": "Lists Vijay Mohan K Namboodiri, University of California, San Francisco, with ORCID 0000-0002-6674-610X, as last author.",
+      "pmid": "40879335"
+     }
+    ],
     "note": ""
    },
    "affiliations": [
@@ -75156,9 +75818,21 @@
     }
    ],
    "orcid": {
-    "value": null,
-    "status": "unknown",
-    "sources": [],
+    "value": "0000-0003-0969-7820",
+    "status": "source-backed",
+    "sources": [
+     {
+      "url": "https://orcid.org/0000-0003-0969-7820",
+      "accessed": "2026-12-27",
+      "supports": "Lists employment at University of Chicago."
+     },
+     {
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40113934/",
+      "accessed": "2026-12-27",
+      "supports": "Lists Mark E J Sheffield, University of Chicago, with ORCID 0000-0003-0969-7820, as last author.",
+      "pmid": "40113934"
+     }
+    ],
     "note": ""
    },
    "affiliations": [
@@ -86728,6 +87402,28 @@
      "start_year": null,
      "end_year": null,
      "current": null
+    },
+    {
+     "value": "Massachusetts General Hospital",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://orcid.org/0000-0002-5356-5537",
+       "accessed": "2026-12-27",
+       "supports": "Lists employment as assistant professor at Massachusetts General Hospital from 2021, then at Mass General Brigham from 2024."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/39985404/",
+       "accessed": "2026-12-27",
+       "supports": "Lists Rachel F Buckley, Massachusetts General Hospital, with ORCID 0000-0002-5356-5537, as last author.",
+       "pmid": "39985404"
+      }
+     ],
+     "note": "Held alongside the main institution, which stays the displayed one.",
+     "institution": "Massachusetts General Hospital",
+     "start_year": 2021,
+     "end_year": null,
+     "current": null
     }
    ],
    "career": {
@@ -87417,6 +88113,28 @@
      "start_year": null,
      "end_year": null,
      "current": null
+    },
+    {
+     "value": "Rockefeller University",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://orcid.org/0000-0002-3033-8251",
+       "accessed": "2026-12-27",
+       "supports": "Lists employment as postdoctoral fellow at Rockefeller University from 2014, before the Max Planck Florida Institute from 2021."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/32894221/",
+       "accessed": "2026-12-27",
+       "supports": "Lists Sarah A Stern, Rockefeller University, with ORCID 0000-0002-3033-8251, as last author.",
+       "pmid": "32894221"
+      }
+     ],
+     "note": "Postdoctoral work.",
+     "institution": "Rockefeller University",
+     "start_year": 2014,
+     "end_year": 2021,
+     "current": false
     }
    ],
    "career": {
@@ -149458,6 +150176,1709 @@
       "current": true
      }
     ]
+   }
+  },
+  {
+   "researcher_id": "pi_a13e0e3e224d579bbea498758fa2cd2b",
+   "reason": "Papers with the ORCID printed on counted papers were not counted, because this institution was not recorded. He is Albert K. Lee; the other Albert Lees are different people.",
+   "at": "2026-12-28T03:28:31+00:00",
+   "before": {
+    "affiliations": [
+     {
+      "value": "Beth Israel Deaconess Medical Center",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "Beth Israel Deaconess Medical Center",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     }
+    ],
+    "aliases": [
+     {
+      "value": "Albert Lee",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "given": "Albert",
+      "family": "Lee"
+     }
+    ]
+   },
+   "after": {
+    "affiliations": [
+     {
+      "value": "Beth Israel Deaconess Medical Center",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://www.hhmi.org/scientists/albert-lee",
+        "accessed": "2026-12-27",
+        "supports": "Says he is a principal investigator in neurology at Beth Israel Deaconess Medical Center; the profile covers 2023 to the present."
+       }
+      ],
+      "note": "",
+      "institution": "Beth Israel Deaconess Medical Center",
+      "start_year": 2023,
+      "end_year": null,
+      "current": true
+     },
+     {
+      "value": "Janelia Research Campus",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://www.hhmi.org/scientists/albert-lee",
+        "accessed": "2026-12-27",
+        "supports": "Says he was a group leader at HHMI's Janelia Research Campus from 2008 to 2023."
+       },
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/33357380/",
+        "accessed": "2026-12-27",
+        "supports": "Lists Albert K Lee, Janelia Research Campus, with ORCID 0000-0003-4332-8332, as last author.",
+        "pmid": "33357380"
+       }
+      ],
+      "note": "",
+      "institution": "Janelia Research Campus",
+      "start_year": 2008,
+      "end_year": 2023,
+      "current": false
+     }
+    ],
+    "aliases": [
+     {
+      "value": "Albert Lee",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "given": "Albert",
+      "family": "Lee"
+     },
+     {
+      "value": "Albert K Lee",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/33357380/",
+        "accessed": "2026-12-27",
+        "supports": "Lists Albert K Lee, Janelia Research Campus, with ORCID 0000-0003-4332-8332, as last author.",
+        "pmid": "33357380"
+       }
+      ],
+      "note": "Publishing name; the display name is unchanged.",
+      "given": "Albert K",
+      "family": "Lee"
+     }
+    ]
+   }
+  },
+  {
+   "researcher_id": "pi_f001a48cdced52d689b66c5cccd39ba3",
+   "reason": "Papers with the ORCID printed on counted papers were not counted, because this institution was not recorded.",
+   "at": "2026-12-28T03:28:31+00:00",
+   "before": {
+    "affiliations": [
+     {
+      "value": "MIT",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "Massachusetts Institute of Technology",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     },
+     {
+      "value": "Stanford",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "Stanford University",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     }
+    ]
+   },
+   "after": {
+    "affiliations": [
+     {
+      "value": "MIT",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "Massachusetts Institute of Technology",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     },
+     {
+      "value": "Stanford",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "Stanford University",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     },
+     {
+      "value": "Chan Zuckerberg Biohub",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://med.stanford.edu/profiles/alice-ting",
+        "accessed": "2026-12-27",
+        "supports": "Lists her as professor at Stanford University and, from 2017 to the present, as investigator at the Chan Zuckerberg Biohub San Francisco."
+       },
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/35876794/",
+        "accessed": "2026-12-27",
+        "supports": "Lists Alice Y Ting, Chan Zuckerberg Biohub, with ORCID 0000-0002-8277-5226, as last author.",
+        "pmid": "35876794"
+       }
+      ],
+      "note": "Held alongside the main institution, which stays the displayed one.",
+      "institution": "Chan Zuckerberg Biohub",
+      "start_year": 2017,
+      "end_year": null,
+      "current": null
+     }
+    ]
+   }
+  },
+  {
+   "researcher_id": "pi_85af161a5b685d82a24906776eeec1d0",
+   "reason": "Papers with the ORCID printed on counted papers were not counted, because this institution was not recorded. Ann R. Kennedy (Pennsylvania) and Ann Blair Kennedy (South Carolina) are different people.",
+   "at": "2026-12-28T03:28:31+00:00",
+   "before": {
+    "affiliations": [
+     {
+      "value": "Northwestern University",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "Northwestern University",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     }
+    ]
+   },
+   "after": {
+    "affiliations": [
+     {
+      "value": "Northwestern University",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "Northwestern University",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     },
+     {
+      "value": "California Institute of Technology",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://www.kennedylab.org/lab-members",
+        "accessed": "2026-12-27",
+        "supports": "Says she trained as a postdoc in David Anderson's laboratory at Caltech, opened her laboratory at Northwestern University in 2020, and moved to Scripps Research in 2024."
+       },
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/34846301/",
+        "accessed": "2026-12-27",
+        "supports": "Lists Ann Kennedy, California Institute of Technology, with ORCID 0000-0002-3782-0518, as last author.",
+        "pmid": "34846301"
+       }
+      ],
+      "note": "Postdoctoral work.",
+      "institution": "California Institute of Technology",
+      "start_year": null,
+      "end_year": 2020,
+      "current": false
+     },
+     {
+      "value": "Scripps Research",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://orcid.org/0000-0002-3782-0518",
+        "accessed": "2026-12-27",
+        "supports": "Lists employment as associate professor at Scripps Research from 2024 to the present."
+       },
+       {
+        "url": "https://www.kennedylab.org/lab-members",
+        "accessed": "2026-12-27",
+        "supports": "Says she moved to Scripps Research in 2024."
+       },
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/40835754/",
+        "accessed": "2026-12-27",
+        "supports": "Lists Ann Kennedy, Scripps Research, with ORCID 0000-0002-3782-0518, as last author.",
+        "pmid": "40835754"
+       }
+      ],
+      "note": "",
+      "institution": "Scripps Research",
+      "start_year": 2024,
+      "end_year": null,
+      "current": true
+     }
+    ]
+   }
+  },
+  {
+   "researcher_id": "pi_e7939a473b9351bfae3e773f88d784bf",
+   "reason": "Papers with the ORCID printed on counted papers were not counted, because this institution was not recorded.",
+   "at": "2026-12-28T03:28:31+00:00",
+   "before": {
+    "affiliations": [
+     {
+      "value": "Stanford University",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "Stanford University",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     }
+    ]
+   },
+   "after": {
+    "affiliations": [
+     {
+      "value": "Stanford University",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "Stanford University",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     },
+     {
+      "value": "SLAC National Accelerator Laboratory",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://faculty.slac.stanford.edu/person/axel-brunger",
+        "accessed": "2026-12-27",
+        "supports": "Lists him on the SLAC faculty, as professor of photon science among his Stanford appointments."
+       },
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/30821711/",
+        "accessed": "2026-12-27",
+        "supports": "Lists Axel T Brunger, SLAC National Accelerator Laboratory, with ORCID 0000-0001-5121-2036, as last author.",
+        "pmid": "30821711"
+       }
+      ],
+      "note": "Held alongside the main institution, which stays the displayed one.",
+      "institution": "SLAC National Accelerator Laboratory",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     }
+    ]
+   }
+  },
+  {
+   "researcher_id": "pi_707734910b6a50198a94082349e4ca0b",
+   "reason": "His papers from Roche were not counted, because only Washington University was recorded. One earlier paper has a shortened address.",
+   "at": "2026-12-28T03:28:31+00:00",
+   "before": {
+    "paper_overrides": [],
+    "affiliations": [
+     {
+      "value": "WashU St. Louis",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "Washington University in St. Louis",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     }
+    ]
+   },
+   "after": {
+    "paper_overrides": [
+     {
+      "pmid": "31235645",
+      "decision": "include",
+      "reason": "The address is cut off after 'Department of Neuroscience, and'; the ORCID is the one on his counted Washington University papers.",
+      "sources": [
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/31235645/",
+        "accessed": "2026-12-27",
+        "supports": "Prints ORCID 0000-0003-1391-1500 for the last author, Azad Bonni."
+       },
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/35545673/",
+        "accessed": "2026-12-27",
+        "supports": "Lists Azad Bonni, Washington University, with ORCID 0000-0003-1391-1500, as last author.",
+        "pmid": "35545673"
+       }
+      ]
+     }
+    ],
+    "affiliations": [
+     {
+      "value": "WashU St. Louis",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "Washington University in St. Louis",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     },
+     {
+      "value": "F. Hoffmann-La Roche",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://ch.linkedin.com/in/azad-bonni-2a7779120",
+        "accessed": "2026-12-27",
+        "supports": "Names him global head of neurology product development at Roche-Genentech."
+       },
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/40646322/",
+        "accessed": "2026-12-27",
+        "supports": "Lists Azad Bonni, F. Hoffmann-La Roche, as last author.",
+        "pmid": "40646322"
+       }
+      ],
+      "note": "The company's name as written in author addresses.",
+      "institution": "F. Hoffmann-La Roche",
+      "start_year": null,
+      "end_year": null,
+      "current": true
+     },
+     {
+      "value": "Roche Pharma Research and Early Development",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://pharmaboardroom.com/interviews/azad-bonni-svp-and-global-head-of-neuroscience-and-rare-diseases-pred-roche/",
+        "accessed": "2026-12-27",
+        "supports": "In May 2025, names him head of neuroscience and rare diseases at Roche Pharma Research and Early Development."
+       },
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/35545673/",
+        "accessed": "2026-12-27",
+        "supports": "Lists Azad Bonni, Roche Pharma Research and Early Development, with ORCID 0000-0003-1391-1500, as last author.",
+        "pmid": "35545673"
+       }
+      ],
+      "note": "An earlier role within Roche. The cited paper also lists Washington University, which links the two positions. His papers carry two different ORCIDs, so none is confirmed here.",
+      "institution": "Roche Pharma Research and Early Development",
+      "start_year": null,
+      "end_year": null,
+      "current": false
+     }
+    ]
+   }
+  },
+  {
+   "researcher_id": "pi_cbd751a130ab5ebcb10457e8c7808237",
+   "reason": "Papers with the ORCID printed on counted papers were not counted, because this institution was not recorded.",
+   "at": "2026-12-28T03:28:31+00:00",
+   "before": {
+    "affiliations": [
+     {
+      "value": "UC Berkeley",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "University of California, Berkeley",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     },
+     {
+      "value": "UCSF",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "University of California, San Francisco",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     }
+    ]
+   },
+   "after": {
+    "affiliations": [
+     {
+      "value": "UC Berkeley",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "University of California, Berkeley",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     },
+     {
+      "value": "UCSF",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "University of California, San Francisco",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     },
+     {
+      "value": "Lawrence Berkeley National Laboratory",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://biosciences.lbl.gov/profiles/daniel-l-minor/",
+        "accessed": "2026-12-27",
+        "supports": "Lists him as a faculty scientist in Molecular Biophysics and Integrated Bioimaging."
+       },
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/30089357/",
+        "accessed": "2026-12-27",
+        "supports": "Lists Daniel L Minor, Lawrence Berkeley National Laboratory, with ORCID 0000-0002-5998-4214, as last author.",
+        "pmid": "30089357"
+       }
+      ],
+      "note": "Held alongside the main institution, which stays the displayed one.",
+      "institution": "Lawrence Berkeley National Laboratory",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     }
+    ]
+   }
+  },
+  {
+   "researcher_id": "pi_6aa42b16764c576e8d9c52bce71bb6ba",
+   "reason": "Papers with the ORCID printed on counted papers were not counted, because this institution was not recorded. One paper's address does not name an institution; the ORCID identifies it.",
+   "at": "2026-12-28T03:28:31+00:00",
+   "before": {
+    "orcid": {
+     "value": null,
+     "status": "unknown",
+     "sources": [],
+     "note": ""
+    },
+    "affiliations": [
+     {
+      "value": "University of California, Berkeley",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "University of California, Berkeley",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     }
+    ]
+   },
+   "after": {
+    "orcid": {
+     "value": "0000-0003-1083-1919",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/40866712/",
+       "accessed": "2026-12-27",
+       "supports": "Lists Doris Y Tsao, University of California, with ORCID 0000-0003-1083-1919, as last author.",
+       "pmid": "40866712"
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/33144718/",
+       "accessed": "2026-12-27",
+       "supports": "Lists Doris Y Tsao, California Institute of Technology, with ORCID 0000-0003-1083-1919, as last author.",
+       "pmid": "33144718"
+      }
+     ],
+     "note": ""
+    },
+    "affiliations": [
+     {
+      "value": "University of California, Berkeley",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "University of California, Berkeley",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     },
+     {
+      "value": "California Institute of Technology",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://www.kavliprize.org/bio/doris-tsao",
+        "accessed": "2026-12-27",
+        "supports": "Says she joined the faculty of Caltech in 2009 and moved to the University of California, Berkeley in 2021."
+       },
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/33144718/",
+        "accessed": "2026-12-27",
+        "supports": "Lists Doris Y Tsao, California Institute of Technology, with ORCID 0000-0003-1083-1919, as last author.",
+        "pmid": "33144718"
+       }
+      ],
+      "note": "",
+      "institution": "California Institute of Technology",
+      "start_year": 2009,
+      "end_year": 2021,
+      "current": false
+     }
+    ]
+   }
+  },
+  {
+   "researcher_id": "pi_4cd163a7b7ca510f9f0c930241021f27",
+   "reason": "Papers with the ORCID printed on counted papers were not counted, because this institution was not recorded.",
+   "at": "2026-12-28T03:28:31+00:00",
+   "before": {
+    "affiliations": [
+     {
+      "value": "Harvard (FAS)",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "Harvard (FAS)",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     }
+    ]
+   },
+   "after": {
+    "affiliations": [
+     {
+      "value": "Harvard (FAS)",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "Harvard (FAS)",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     },
+     {
+      "value": "Broad Institute",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://www.broadinstitute.org/bios/evan-macosko",
+        "accessed": "2026-12-27",
+        "supports": "Says he is a core institute member of the Broad Institute and associate professor at Harvard Medical School."
+       },
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/36881930/",
+        "accessed": "2026-12-27",
+        "supports": "Lists Evan Z Macosko, Broad Institute, with ORCID 0000-0002-2794-5165, as last author.",
+        "pmid": "36881930"
+       }
+      ],
+      "note": "",
+      "institution": "Broad Institute",
+      "start_year": null,
+      "end_year": null,
+      "current": true
+     },
+     {
+      "value": "Massachusetts General Hospital",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://orcid.org/0000-0002-2794-5165",
+        "accessed": "2026-12-27",
+        "supports": "Lists employment as assistant professor at Massachusetts General Hospital from 2016."
+       },
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/36881930/",
+        "accessed": "2026-12-27",
+        "supports": "Lists Evan Z Macosko, Massachusetts General Hospital, with ORCID 0000-0002-2794-5165, as last author.",
+        "pmid": "36881930"
+       }
+      ],
+      "note": "",
+      "institution": "Massachusetts General Hospital",
+      "start_year": 2016,
+      "end_year": null,
+      "current": null
+     }
+    ]
+   }
+  },
+  {
+   "researcher_id": "pi_77d1b129794e50b68cede0fd6ea83050",
+   "reason": "Papers with the ORCID printed on counted papers were not counted, because this institution was not recorded.",
+   "at": "2026-12-28T03:28:31+00:00",
+   "before": {
+    "affiliations": [
+     {
+      "value": "Columbia University",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "Columbia University",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     }
+    ]
+   },
+   "after": {
+    "affiliations": [
+     {
+      "value": "Columbia University",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "Columbia University",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     },
+     {
+      "value": "University of Pennsylvania",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://orcid.org/0000-0003-2120-0063",
+        "accessed": "2026-12-27",
+        "supports": "Lists employment as assistant professor at the University of Pennsylvania from 2018 to 2021, before Columbia University."
+       },
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/32066827/",
+        "accessed": "2026-12-27",
+        "supports": "Lists Ishmail Abdus-Saboor, University of Pennsylvania, with ORCID 0000-0003-2120-0063, as last author.",
+        "pmid": "32066827"
+       }
+      ],
+      "note": "",
+      "institution": "University of Pennsylvania",
+      "start_year": 2018,
+      "end_year": 2021,
+      "current": false
+     }
+    ]
+   }
+  },
+  {
+   "researcher_id": "pi_164ea0d14ddc5f4b85baa4da60570323",
+   "reason": "Papers with the ORCID printed on counted papers were not counted, because this institution was not recorded.",
+   "at": "2026-12-28T03:28:31+00:00",
+   "before": {
+    "affiliations": [
+     {
+      "value": "University of Washington",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "University of Washington",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     }
+    ]
+   },
+   "after": {
+    "affiliations": [
+     {
+      "value": "University of Washington",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "University of Washington",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     },
+     {
+      "value": "Oregon Health & Science University",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://psychiatry.uw.edu/profile/jeff-iliff/",
+        "accessed": "2026-12-27",
+        "supports": "Says his group previously worked at OHSU, before the University of Washington."
+       },
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/30120299/",
+        "accessed": "2026-12-27",
+        "supports": "Lists Jeffrey J Iliff, Oregon Health & Science University, with ORCID 0000-0002-6910-0080, as last author.",
+        "pmid": "30120299"
+       }
+      ],
+      "note": "Exact dates are not asserted.",
+      "institution": "Oregon Health & Science University",
+      "start_year": null,
+      "end_year": null,
+      "current": false
+     }
+    ]
+   }
+  },
+  {
+   "researcher_id": "pi_97ae17552b8f59b6a74122c1c331ad93",
+   "reason": "Papers with the ORCID printed on counted papers were not counted, because this institution was not recorded. She is Laura D. Lewis; Laura Foran Lewis (Vermont) is a different person.",
+   "at": "2026-12-28T03:28:31+00:00",
+   "before": {
+    "aliases": [
+     {
+      "value": "Laura Lewis",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "given": "Laura",
+      "family": "Lewis"
+     }
+    ],
+    "affiliations": [
+     {
+      "value": "Boston University",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "Boston University",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     }
+    ]
+   },
+   "after": {
+    "aliases": [
+     {
+      "value": "Laura Lewis",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "given": "Laura",
+      "family": "Lewis"
+     },
+     {
+      "value": "Laura D Lewis",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/40972104/",
+        "accessed": "2026-12-27",
+        "supports": "Lists Laura D Lewis, Massachusetts Institute of Technology, with ORCID 0000-0002-4003-0277, as last author.",
+        "pmid": "40972104"
+       }
+      ],
+      "note": "Publishing name; the display name is unchanged.",
+      "given": "Laura D",
+      "family": "Lewis"
+     }
+    ],
+    "affiliations": [
+     {
+      "value": "Boston University",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "Boston University",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     },
+     {
+      "value": "Massachusetts Institute of Technology",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://orcid.org/0000-0002-4003-0277",
+        "accessed": "2026-12-27",
+        "supports": "Lists current employment at the Massachusetts Institute of Technology."
+       },
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/40972104/",
+        "accessed": "2026-12-27",
+        "supports": "Lists Laura D Lewis, Massachusetts Institute of Technology, with ORCID 0000-0002-4003-0277, as last author.",
+        "pmid": "40972104"
+       }
+      ],
+      "note": "",
+      "institution": "Massachusetts Institute of Technology",
+      "start_year": null,
+      "end_year": null,
+      "current": true
+     }
+    ]
+   }
+  },
+  {
+   "researcher_id": "pi_b21957e83f00557ca2528fe525584ca1",
+   "reason": "Papers with the ORCID printed on counted papers were not counted, because this institution was not recorded.",
+   "at": "2026-12-28T03:28:31+00:00",
+   "before": {
+    "affiliations": [
+     {
+      "value": "Stanford University",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "Stanford University",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     }
+    ]
+   },
+   "after": {
+    "affiliations": [
+     {
+      "value": "Stanford University",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "Stanford University",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     },
+     {
+      "value": "Harvard University",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://orcid.org/0000-0002-2706-4077",
+        "accessed": "2026-12-27",
+        "supports": "Lists employment as Bauer Fellow at Harvard University from 2012 to 2017, before Stanford University."
+       },
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/28057832/",
+        "accessed": "2026-12-27",
+        "supports": "Lists Lauren A O'Connell, Harvard University, with ORCID 0000-0002-2706-4077, as last author.",
+        "pmid": "28057832"
+       }
+      ],
+      "note": "",
+      "institution": "Harvard University",
+      "start_year": 2012,
+      "end_year": 2017,
+      "current": false
+     }
+    ]
+   }
+  },
+  {
+   "researcher_id": "pi_f0f35496c26d553f98adcc2c944872da",
+   "reason": "Papers with the ORCID printed on counted papers were not counted, because this institution was not recorded. One paper names the same hospital differently; the ORCID identifies it.",
+   "at": "2026-12-28T03:28:31+00:00",
+   "before": {
+    "orcid": {
+     "value": null,
+     "status": "unknown",
+     "sources": [],
+     "note": ""
+    },
+    "affiliations": [
+     {
+      "value": "UCSD",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "University of California, San Diego",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     }
+    ]
+   },
+   "after": {
+    "orcid": {
+     "value": "0000-0003-4182-1481",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/41249838/",
+       "accessed": "2026-12-27",
+       "supports": "Lists Mark H Tuszynski, University of California, with ORCID 0000-0003-4182-1481, as last author.",
+       "pmid": "41249838"
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/36604586/",
+       "accessed": "2026-12-27",
+       "supports": "Lists Mark H Tuszynski, University of California, with ORCID 0000-0003-4182-1481, as last author.",
+       "pmid": "36604586"
+      }
+     ],
+     "note": ""
+    },
+    "affiliations": [
+     {
+      "value": "UCSD",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "University of California, San Diego",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     },
+     {
+      "value": "VA San Diego Healthcare System",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/28825600/",
+        "accessed": "2026-12-27",
+        "supports": "Lists Mark H Tuszynski, VA San Diego Healthcare System, as last author.",
+        "pmid": "28825600"
+       },
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/26903653/",
+        "accessed": "2026-12-27",
+        "supports": "Lists Mark H Tuszynski, Veterans Administration Medical Center, San Diego, as last author.",
+        "pmid": "26903653"
+       }
+      ],
+      "note": "Held alongside the main institution, which stays the displayed one. The second paper lists the hospital and the University of California, San Diego together.",
+      "institution": "VA San Diego Healthcare System",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     }
+    ]
+   }
+  },
+  {
+   "researcher_id": "pi_399d9458a42757699878b2de0f85ecca",
+   "reason": "Papers with the ORCID printed on counted papers were not counted, because this institution was not recorded. One paper has no address; the ORCID identifies it.",
+   "at": "2026-12-28T03:28:31+00:00",
+   "before": {
+    "orcid": {
+     "value": null,
+     "status": "unknown",
+     "sources": [],
+     "note": ""
+    },
+    "affiliations": [
+     {
+      "value": "University of California, Berkeley",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "University of California, Berkeley",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     }
+    ]
+   },
+   "after": {
+    "orcid": {
+     "value": "0000-0002-5832-8522",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://chemistry.berkeley.edu/people/markita-landry",
+       "accessed": "2026-12-27",
+       "supports": "Her UC Berkeley faculty page links this ORCID."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/40112105/",
+       "accessed": "2026-12-27",
+       "supports": "Lists Markita P Landry, University of California, with ORCID 0000-0002-5832-8522, as last author.",
+       "pmid": "40112105"
+      }
+     ],
+     "note": ""
+    },
+    "affiliations": [
+     {
+      "value": "University of California, Berkeley",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "University of California, Berkeley",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     },
+     {
+      "value": "Chan Zuckerberg Biohub",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://vcresearch.berkeley.edu/faculty/markita-landry",
+        "accessed": "2026-12-27",
+        "supports": "Says she is a professor at UC Berkeley and a Chan Zuckerberg Biohub Investigator."
+       },
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/30350638/",
+        "accessed": "2026-12-27",
+        "supports": "Lists Markita P Landry, Biohub, with ORCID 0000-0002-5832-8522, as last author.",
+        "pmid": "30350638"
+       }
+      ],
+      "note": "Held alongside the main institution, which stays the displayed one.",
+      "institution": "Chan Zuckerberg Biohub",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     }
+    ]
+   }
+  },
+  {
+   "researcher_id": "pi_955fd3e9676358e0a74e762101fa8b76",
+   "reason": "Papers with the ORCID printed on counted papers were not counted, because this institution was not recorded.",
+   "at": "2026-12-28T03:28:31+00:00",
+   "before": {
+    "affiliations": [
+     {
+      "value": "Albert Einstein College of Medicine",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "Albert Einstein College of Medicine",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     }
+    ]
+   },
+   "after": {
+    "affiliations": [
+     {
+      "value": "Albert Einstein College of Medicine",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "Albert Einstein College of Medicine",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     },
+     {
+      "value": "Stanford University",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://labs.einsteinmed.edu/kurshan/lab-members/",
+        "accessed": "2026-12-27",
+        "supports": "Says she did her postdoctoral work at Stanford University in Kang Shen's laboratory."
+       },
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/29160205/",
+        "accessed": "2026-12-27",
+        "supports": "Lists Peri T Kurshan, Stanford University, with ORCID 0000-0001-6267-7103, as last author.",
+        "pmid": "29160205"
+       }
+      ],
+      "note": "Postdoctoral work.",
+      "institution": "Stanford University",
+      "start_year": null,
+      "end_year": 2019,
+      "current": false
+     }
+    ]
+   }
+  },
+  {
+   "researcher_id": "pi_065175d1380e5bb1bc188f340e8efb7a",
+   "reason": "Papers with the ORCID printed on counted papers were not counted, because this institution was not recorded. Rachel L. Buckley (Darwin) is a different person.",
+   "at": "2026-12-28T03:28:31+00:00",
+   "before": {
+    "affiliations": [
+     {
+      "value": "Harvard Medical School",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "Harvard Medical School",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     }
+    ]
+   },
+   "after": {
+    "affiliations": [
+     {
+      "value": "Harvard Medical School",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "Harvard Medical School",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     },
+     {
+      "value": "Massachusetts General Hospital",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://orcid.org/0000-0002-5356-5537",
+        "accessed": "2026-12-27",
+        "supports": "Lists employment as assistant professor at Massachusetts General Hospital from 2021, then at Mass General Brigham from 2024."
+       },
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/39985404/",
+        "accessed": "2026-12-27",
+        "supports": "Lists Rachel F Buckley, Massachusetts General Hospital, with ORCID 0000-0002-5356-5537, as last author.",
+        "pmid": "39985404"
+       }
+      ],
+      "note": "Held alongside the main institution, which stays the displayed one.",
+      "institution": "Massachusetts General Hospital",
+      "start_year": 2021,
+      "end_year": null,
+      "current": null
+     }
+    ]
+   }
+  },
+  {
+   "researcher_id": "pi_2cc87f0a89b351ecb16581653fb84af5",
+   "reason": "Papers with the ORCID printed on counted papers were not counted, because this institution was not recorded.",
+   "at": "2026-12-28T03:28:31+00:00",
+   "before": {
+    "affiliations": [
+     {
+      "value": "Yale",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "Yale University",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     }
+    ]
+   },
+   "after": {
+    "affiliations": [
+     {
+      "value": "Yale",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "Yale University",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     },
+     {
+      "value": "Columbia University",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://orcid.org/0000-0002-7921-2617",
+        "accessed": "2026-12-27",
+        "supports": "Lists employment as professor at Columbia University from 2020 to the present, after Yale University from 2000 to 2020."
+       },
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/37962895/",
+        "accessed": "2026-12-27",
+        "supports": "Lists Sabrina Diano, Columbia University, with ORCID 0000-0002-7921-2617, as last author.",
+        "pmid": "37962895"
+       }
+      ],
+      "note": "",
+      "institution": "Columbia University",
+      "start_year": 2020,
+      "end_year": null,
+      "current": true
+     }
+    ]
+   }
+  },
+  {
+   "researcher_id": "pi_63750bec9b495d8da59ea261e411085f",
+   "reason": "Papers with the ORCID printed on counted papers were not counted, because this institution was not recorded.",
+   "at": "2026-12-28T03:28:31+00:00",
+   "before": {
+    "affiliations": [
+     {
+      "value": "Max Planck Florida Institute for Neuroscience",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "Max Planck Florida Institute for Neuroscience",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     }
+    ]
+   },
+   "after": {
+    "affiliations": [
+     {
+      "value": "Max Planck Florida Institute for Neuroscience",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "Max Planck Florida Institute for Neuroscience",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     },
+     {
+      "value": "Rockefeller University",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://orcid.org/0000-0002-3033-8251",
+        "accessed": "2026-12-27",
+        "supports": "Lists employment as postdoctoral fellow at Rockefeller University from 2014, before the Max Planck Florida Institute from 2021."
+       },
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/32894221/",
+        "accessed": "2026-12-27",
+        "supports": "Lists Sarah A Stern, Rockefeller University, with ORCID 0000-0002-3033-8251, as last author.",
+        "pmid": "32894221"
+       }
+      ],
+      "note": "Postdoctoral work.",
+      "institution": "Rockefeller University",
+      "start_year": 2014,
+      "end_year": 2021,
+      "current": false
+     }
+    ]
+   }
+  },
+  {
+   "researcher_id": "pi_35c2d4544f2a529fa7b7be82d210fc88",
+   "reason": "One or more papers were not counted, because PubMed shortened, misspelled, or misplaced the author's address. The ORCID identifies them.",
+   "at": "2026-12-28T03:28:31+00:00",
+   "before": {
+    "orcid": {
+     "value": null,
+     "status": "unknown",
+     "sources": [],
+     "note": ""
+    }
+   },
+   "after": {
+    "orcid": {
+     "value": "0000-0001-9805-7600",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/40523942/",
+       "accessed": "2026-12-27",
+       "supports": "Lists Abigail L Person, University of Colorado, with ORCID 0000-0001-9805-7600, as last author.",
+       "pmid": "40523942"
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/37248339/",
+       "accessed": "2026-12-27",
+       "supports": "Lists Abigail L Person, University of Colorado, with ORCID 0000-0001-9805-7600, as last author.",
+       "pmid": "37248339"
+      }
+     ],
+     "note": ""
+    }
+   }
+  },
+  {
+   "researcher_id": "pi_76365683785457508be6e16955eb3568",
+   "reason": "One or more papers were not counted, because PubMed shortened, misspelled, or misplaced the author's address. The ORCID identifies them.",
+   "at": "2026-12-28T03:28:31+00:00",
+   "before": {
+    "orcid": {
+     "value": "0000-0002-5404-1997",
+     "status": "unreviewed",
+     "sources": [],
+     "note": ""
+    }
+   },
+   "after": {
+    "orcid": {
+     "value": "0000-0002-5404-1997",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://orcid.org/0000-0002-5404-1997",
+       "accessed": "2026-12-27",
+       "supports": "Lists employment at Icahn School of Medicine at Mount Sinai."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/40044684/",
+       "accessed": "2026-12-27",
+       "supports": "Lists Benjamin K Chen, Icahn School of Medicine at Mount Sinai, with ORCID 0000-0002-5404-1997, as last author.",
+       "pmid": "40044684"
+      }
+     ],
+     "note": ""
+    }
+   }
+  },
+  {
+   "researcher_id": "pi_a1fa1a5122335b2f98e8b37119a15989",
+   "reason": "One or more papers were not counted, because PubMed shortened, misspelled, or misplaced the author's address. The ORCID identifies them.",
+   "at": "2026-12-28T03:28:31+00:00",
+   "before": {
+    "orcid": {
+     "value": null,
+     "status": "unknown",
+     "sources": [],
+     "note": ""
+    }
+   },
+   "after": {
+    "orcid": {
+     "value": "0000-0001-6165-7696",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://orcid.org/0000-0001-6165-7696",
+       "accessed": "2026-12-27",
+       "supports": "Lists employment at Harvard University."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/40067954/",
+       "accessed": "2026-12-27",
+       "supports": "Lists Benjamin L de Bivort, Harvard University, with ORCID 0000-0001-6165-7696, as last author.",
+       "pmid": "40067954"
+      }
+     ],
+     "note": ""
+    }
+   }
+  },
+  {
+   "researcher_id": "pi_ca332d23d2d85503a0b7b9c11ff9940e",
+   "reason": "One or more papers were not counted, because PubMed shortened, misspelled, or misplaced the author's address. The ORCID identifies them.",
+   "at": "2026-12-28T03:28:31+00:00",
+   "before": {
+    "orcid": {
+     "value": null,
+     "status": "unknown",
+     "sources": [],
+     "note": ""
+    }
+   },
+   "after": {
+    "orcid": {
+     "value": "0000-0001-5980-8029",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://orcid.org/0000-0001-5980-8029",
+       "accessed": "2026-12-27",
+       "supports": "Lists employment at University of Oregon."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/40163536/",
+       "accessed": "2026-12-27",
+       "supports": "Lists Chris Q Doe, University of Oregon, with ORCID 0000-0001-5980-8029, as last author.",
+       "pmid": "40163536"
+      }
+     ],
+     "note": ""
+    }
+   }
+  },
+  {
+   "researcher_id": "pi_c017ca165fc651afbc0fdba516c2040f",
+   "reason": "One or more papers were not counted, because PubMed shortened, misspelled, or misplaced the author's address. The ORCID identifies them.",
+   "at": "2026-12-28T03:28:31+00:00",
+   "before": {
+    "orcid": {
+     "value": "0000-0002-6365-4867",
+     "status": "unreviewed",
+     "sources": [],
+     "note": ""
+    }
+   },
+   "after": {
+    "orcid": {
+     "value": "0000-0002-6365-4867",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://orcid.org/0000-0002-6365-4867",
+       "accessed": "2026-12-27",
+       "supports": "Lists employment at UCSF Medical Center."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/38669574/",
+       "accessed": "2026-12-27",
+       "supports": "Lists David Julius, University of California, San Francisco, with ORCID 0000-0002-6365-4867, as last author.",
+       "pmid": "38669574"
+      }
+     ],
+     "note": ""
+    }
+   }
+  },
+  {
+   "researcher_id": "pi_59bee5f33b7f5bd7aacf9d987974e4c6",
+   "reason": "One or more papers were not counted, because PubMed shortened, misspelled, or misplaced the author's address. The ORCID identifies them.",
+   "at": "2026-12-28T03:28:31+00:00",
+   "before": {
+    "orcid": {
+     "value": "0000-0002-7905-2000",
+     "status": "unreviewed",
+     "sources": [],
+     "note": ""
+    }
+   },
+   "after": {
+    "orcid": {
+     "value": "0000-0002-7905-2000",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://orcid.org/0000-0002-7905-2000",
+       "accessed": "2026-12-27",
+       "supports": "Lists employment at Icahn School of Medicine at Mount Sinai."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/39903810/",
+       "accessed": "2026-12-27",
+       "supports": "Lists Eric J Nestler, Icahn School of Medicine at Mount Sinai, with ORCID 0000-0002-7905-2000, as last author.",
+       "pmid": "39903810"
+      }
+     ],
+     "note": ""
+    }
+   }
+  },
+  {
+   "researcher_id": "pi_79e199ff079e580e847c3765b9f18f21",
+   "reason": "One or more papers were not counted, because PubMed shortened, misspelled, or misplaced the author's address. The ORCID identifies them.",
+   "at": "2026-12-28T03:28:31+00:00",
+   "before": {
+    "orcid": {
+     "value": null,
+     "status": "unknown",
+     "sources": [],
+     "note": ""
+    }
+   },
+   "after": {
+    "orcid": {
+     "value": "0000-0003-0969-7820",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://orcid.org/0000-0003-0969-7820",
+       "accessed": "2026-12-27",
+       "supports": "Lists employment at University of Chicago."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/40113934/",
+       "accessed": "2026-12-27",
+       "supports": "Lists Mark E J Sheffield, University of Chicago, with ORCID 0000-0003-0969-7820, as last author.",
+       "pmid": "40113934"
+      }
+     ],
+     "note": ""
+    }
+   }
+  },
+  {
+   "researcher_id": "pi_bf681af263365d14aeedf5aef59dff1a",
+   "reason": "One or more papers were not counted, because PubMed shortened, misspelled, or misplaced the author's address. The ORCID identifies them.",
+   "at": "2026-12-28T03:28:31+00:00",
+   "before": {
+    "orcid": {
+     "value": null,
+     "status": "unknown",
+     "sources": [],
+     "note": ""
+    }
+   },
+   "after": {
+    "orcid": {
+     "value": "0000-0001-8241-8002",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://orcid.org/0000-0001-8241-8002",
+       "accessed": "2026-12-27",
+       "supports": "Lists employment at Harvard Medical School."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/29513217/",
+       "accessed": "2026-12-27",
+       "supports": "Lists Matthew Y Pecot, Harvard Medical School, with ORCID 0000-0001-8241-8002, as last author.",
+       "pmid": "29513217"
+      }
+     ],
+     "note": ""
+    }
+   }
+  },
+  {
+   "researcher_id": "pi_f8940ed9e17f5a6d943717d56ae855b3",
+   "reason": "One or more papers were not counted, because PubMed shortened, misspelled, or misplaced the author's address. The ORCID identifies them.",
+   "at": "2026-12-28T03:28:31+00:00",
+   "before": {
+    "orcid": {
+     "value": null,
+     "status": "unknown",
+     "sources": [],
+     "note": ""
+    }
+   },
+   "after": {
+    "orcid": {
+     "value": "0000-0002-9764-6961",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://orcid.org/0000-0002-9764-6961",
+       "accessed": "2026-12-27",
+       "supports": "Lists employment at Massachusetts Institute of Technology."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/39746908/",
+       "accessed": "2026-12-27",
+       "supports": "Lists Mehrdad Jazayeri, Massachusetts Institute of Technology, with ORCID 0000-0002-9764-6961, as last author.",
+       "pmid": "39746908"
+      }
+     ],
+     "note": ""
+    }
+   }
+  },
+  {
+   "researcher_id": "pi_9e4561ee6e045bd4a23f859e5cdc788f",
+   "reason": "One or more papers were not counted, because PubMed shortened, misspelled, or misplaced the author's address. The ORCID identifies them.",
+   "at": "2026-12-28T03:28:31+00:00",
+   "before": {
+    "orcid": {
+     "value": "0000-0001-5398-4400",
+     "status": "unreviewed",
+     "sources": [],
+     "note": ""
+    }
+   },
+   "after": {
+    "orcid": {
+     "value": "0000-0001-5398-4400",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://orcid.org/0000-0001-5398-4400",
+       "accessed": "2026-12-27",
+       "supports": "Lists employment at University of Pennsylvania."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/39747580/",
+       "accessed": "2026-12-27",
+       "supports": "Lists Shelley L Berger, University of Pennsylvania, with ORCID 0000-0001-5398-4400, as last author.",
+       "pmid": "39747580"
+      }
+     ],
+     "note": ""
+    }
+   }
+  },
+  {
+   "researcher_id": "pi_a896f163266a503aa17f15a4037e2ca4",
+   "reason": "One or more papers were not counted, because PubMed shortened, misspelled, or misplaced the author's address. The ORCID identifies them.",
+   "at": "2026-12-28T03:28:31+00:00",
+   "before": {
+    "orcid": {
+     "value": null,
+     "status": "unknown",
+     "sources": [],
+     "note": ""
+    }
+   },
+   "after": {
+    "orcid": {
+     "value": "0000-0002-6674-610X",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://orcid.org/0000-0002-6674-610X",
+       "accessed": "2026-12-27",
+       "supports": "Lists employment at University of California, San Francisco."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/40879335/",
+       "accessed": "2026-12-27",
+       "supports": "Lists Vijay Mohan K Namboodiri, University of California, San Francisco, with ORCID 0000-0002-6674-610X, as last author.",
+       "pmid": "40879335"
+      }
+     ],
+     "note": ""
+    }
+   }
+  },
+  {
+   "researcher_id": "pi_cfa841f77b0b5ed0a6d9d1ee11bbefd8",
+   "reason": "One or more papers were not counted, because PubMed shortened, misspelled, or misplaced the author's address. The ORCID identifies them.",
+   "at": "2026-12-28T03:28:31+00:00",
+   "before": {
+    "orcid": {
+     "value": null,
+     "status": "unknown",
+     "sources": [],
+     "note": ""
+    }
+   },
+   "after": {
+    "orcid": {
+     "value": "0000-0002-2238-4186",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://orcid.org/0000-0002-2238-4186",
+       "accessed": "2026-12-27",
+       "supports": "Lists employment at University of California, San Francisco."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/40593509/",
+       "accessed": "2026-12-27",
+       "supports": "Lists Vikaas S Sohal, University of California, San Francisco, with ORCID 0000-0002-2238-4186, as last author.",
+       "pmid": "40593509"
+      }
+     ],
+     "note": ""
+    }
+   }
+  },
+  {
+   "researcher_id": "pi_c283083ef69854668670b8c77eb08656",
+   "reason": "One or more papers were not counted, because PubMed shortened, misspelled, or misplaced the author's address. The ORCID identifies them.",
+   "at": "2026-12-28T03:28:31+00:00",
+   "before": {
+    "orcid": {
+     "value": null,
+     "status": "unknown",
+     "sources": [],
+     "note": ""
+    }
+   },
+   "after": {
+    "orcid": {
+     "value": "0000-0001-5260-8972",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://orcid.org/0000-0001-5260-8972",
+       "accessed": "2026-12-27",
+       "supports": "Lists employment at UCSF."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/35524141/",
+       "accessed": "2026-12-27",
+       "supports": "Lists Xin Duan, University of California, with ORCID 0000-0001-5260-8972, as last author.",
+       "pmid": "35524141"
+      }
+     ],
+     "note": ""
+    }
    }
   }
  ]
