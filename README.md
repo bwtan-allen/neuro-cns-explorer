@@ -129,7 +129,9 @@ known affiliation, a source-backed ORCID matching the last author, or a document
 paper override. The affiliation must appear within one of the last author's own
 addresses, not a co-author's, and an affiliation that ended more than five years before
 publication does not count. Institution moves must therefore be recorded in the registry
-before their papers are counted. Different full given names are excluded rather than
+before their papers are counted. A source-backed ORCID also covers papers whose address
+PubMed cut off or misspelled; the same name with a different ORCID stays unresolved.
+Different full given names are excluded rather than
 merged, and a short alias cannot accept a name that a fuller alias contradicts.
 Given-name components must be compatible and share at least one full component:
 `H. Robert` can match `Howard Robert`, but `H R` alone is insufficient.

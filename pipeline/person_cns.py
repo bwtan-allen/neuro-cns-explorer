@@ -6,6 +6,7 @@ the earliest qualifying last-author paper found in these journals since 2005,
 not a verified faculty appointment or the person's first paper in any journal.
 """
 import datetime
+import http.client
 import os
 import sys
 import urllib.error
@@ -21,6 +22,8 @@ if os.environ.get('NCBI_API_KEY'):
 if os.environ.get('NCBI_EMAIL'):
     CP['email'] = os.environ['NCBI_EMAIL']
 REQUEST_INTERVAL = 0.11 if 'api_key' in CP else 0.35
+# One lost request stops a whole refresh, and PubMed sometimes fails about half of them for hours.
+ATTEMPTS = 20
 
 CNS = {'cell', 'nature', 'science', 'science (new york, n.y.)'}
 FIELD = {'neuron', 'nat neurosci', 'nature neuroscience'}
@@ -79,7 +82,7 @@ class SearchTooLarge(RuntimeError):
 
 def call(ep, p, exp):
     p = dict(p); p.update(CP)
-    for attempt in range(6):
+    for attempt in range(ATTEMPTS):
         time.sleep(REQUEST_INTERVAL)
         try:
             with urllib.request.urlopen(BASE + ep + "?" + urllib.parse.urlencode(p), timeout=60) as r:
@@ -92,12 +95,12 @@ def call(ep, p, exp):
             elif txt.lstrip().startswith('<'):
                 return txt
             raise ValueError("Unexpected PubMed response")
-        except (OSError, ValueError) as error:
+        except (OSError, ValueError, http.client.HTTPException) as error:  # The last: a connection dropped mid-response.
             # Do not print request URLs: they can contain the NCBI API key.
-            print(f"PubMed {ep}: attempt {attempt + 1}/6 failed "
+            print(f"PubMed {ep}: attempt {attempt + 1}/{ATTEMPTS} failed "
                   f"({type(error).__name__})", file=sys.stderr, flush=True)
-        if attempt < 5:
-            time.sleep(min(2 ** attempt, 30))
+        if attempt + 1 < ATTEMPTS:
+            time.sleep(min(2 ** attempt, 10))
     print(f"PubMed {ep}: retries exhausted; no result saved", file=sys.stderr, flush=True)
     return None
 

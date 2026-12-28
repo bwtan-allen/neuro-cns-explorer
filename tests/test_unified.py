@@ -1,10 +1,12 @@
 import contextlib
 import copy
 import datetime
+import http.client
 import json
 import sqlite3
 import tempfile
 import unittest
+import urllib.error
 from pathlib import Path
 from unittest import mock
 
@@ -106,6 +108,9 @@ class UnifiedTests(unittest.TestCase):
         candidate = paper(last_author_orcids=["0000-0001-6175-3872"])
         self.assertEqual(unified.decide(self.profile, candidate, 2019, 2020),
                          ("unresolved", "conflicting_last_author_orcid"))
+        coauthored = {**candidate, "last_author": "Ada Smith", "last_author_given": "Ada", "last_author_family": "Smith"}
+        self.assertEqual(unified.decide(self.profile, coauthored, 2019, 2020),
+                         ("excluded", "different_last_author_family_name"))
 
     def test_universal_eligibility_cannot_be_overridden(self):
         self.profile["paper_overrides"] = [{"pmid": "1", "decision": "include", "reason": "Fixture", "sources": [SOURCE]}]
@@ -221,6 +226,15 @@ class UnifiedTests(unittest.TestCase):
             unified.pubmed.SearchTooLarge("fixture"), ["1"], ["1", "2"],
         ]):
             self.assertEqual(unified.search(self.profile, 2019, 2020), ["1", "2"])
+
+    def test_dropped_connections_and_long_streaks_of_server_errors_are_retried(self):
+        dropped, complete = mock.MagicMock(), mock.MagicMock()
+        dropped.__enter__.return_value.read.side_effect = http.client.IncompleteRead(b"<Pub")
+        complete.__enter__.return_value.read.return_value = b"<PubmedArticleSet/>"
+        broken = urllib.error.HTTPError("https://example.org", 500, "Internal Server Error", None, None)
+        with mock.patch("urllib.request.urlopen", side_effect=[dropped, *[broken] * 12, complete]), \
+                mock.patch.object(unified.pubmed.time, "sleep"), mock.patch("sys.stderr"):
+            self.assertEqual(unified.pubmed.call("efetch.fcgi", {"id": "1"}, "xml"), "<PubmedArticleSet/>")
 
     def test_retrieval_failure_does_not_return_successful_empty_result(self):
         with mock.patch.object(unified.pubmed, "esearch_all", return_value=["1"]), \
@@ -425,17 +439,17 @@ class EvidenceAndWindowTests(unittest.TestCase):
         namesake = paper("7", last_author_given="Xiaoxi", last_author_affiliations=["Elsewhere"], last_author_orcids=[old])
         override = {"pmid": "7", "decision": "include", "reason": "reviewed", "sources": [SOURCE]}
         original = copy.deepcopy(self.profile)
-        for supported, revoked, reason in (
+        for supported, revoked, reason, counted_paper in (
                 ({"orcid": claim(old, "source-backed", [SOURCE])}, {"orcid": claim(new, "source-backed", [SOURCE])},
-                 "conflicting_last_author_orcid"),
-                ({"paper_overrides": [override]}, {"paper_overrides": []}, "different_full_given_name"),
+                 "conflicting_last_author_orcid", {**namesake, "last_author_given": "Xiaowei"}),
+                ({"paper_overrides": [override]}, {"paper_overrides": []}, "different_full_given_name", namesake),
                 ({"paper_overrides": [override]}, {"paper_overrides": [{**override, "decision": "exclude"}]},
-                 "source_backed_override: reviewed")):
+                 "source_backed_override: reviewed", namesake)):
             with self.subTest(reason=reason), EvidenceStore(self.database) as store:
                 self.profile.update(copy.deepcopy(original))
-                self.assertEqual(unified.identity_decision({**original, **revoked}, namesake)[1], reason)
+                self.assertEqual(unified.identity_decision({**original, **revoked}, counted_paper)[1], reason)
                 self.profile.update(supported)
-                store.save(self.profile["id"], result(self.profile, [namesake]))
+                store.save(self.profile["id"], result(self.profile, [counted_paper]))
                 counted = build_snapshot(self.source, self.registry, store)
                 self.assertEqual(counted["records"][0]["cns_total"], 1)
                 self.profile.update(revoked)

@@ -230,9 +230,9 @@ def identity_decision(profile, paper):
             return "unresolved", "include_override_requires_last_author_family_alias"
         return ("included" if override["decision"] == "include" else "excluded"), "source_backed_override: " + override["reason"]
     orcid = profile["orcid"]
+    identifiers = set()
     if orcid["status"] == "source-backed":
         target = normalize_orcid(orcid["value"])
-        identifiers = set()
         for identifier in paper["last_author_orcids"]:
             try:
                 matched = normalize_orcid(identifier)
@@ -245,8 +245,6 @@ def identity_decision(profile, paper):
             identifiers.add(matched)
         if identifiers == {target}:
             return "included", "last_author_orcid"
-        if identifiers:
-            return "unresolved", "conflicting_last_author_orcid"
     aliases = [alias for alias in profile["aliases"]
                if normalize(alias["family"]) == normalize(paper["last_author_family"])]
     if not aliases:
@@ -256,6 +254,8 @@ def identity_decision(profile, paper):
         return "unresolved", "incomplete_given_name_metadata"
     if "matched" not in relations:
         return "excluded", "different_full_given_name"
+    if identifiers:  # The same name with another ORCID; under another name, it is simply a co-author's paper.
+        return "unresolved", "conflicting_last_author_orcid"
     return None
 
 
