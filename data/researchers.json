@@ -5276,6 +5276,28 @@
      "start_year": null,
      "end_year": null,
      "current": null
+    },
+    {
+     "value": "Janelia Research Campus",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://www.hhmi.org/scientists/gwyneth-card",
+       "accessed": "2026-12-27",
+       "supports": "Says she was a group leader at HHMI's Janelia Research Campus from 2010 to 2022, and is now at Columbia University."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/29943730/",
+       "accessed": "2026-12-27",
+       "supports": "Lists Gwyneth M Card, Janelia Research Campus, with ORCID 0000-0002-7679-3639, as last author.",
+       "pmid": "29943730"
+      }
+     ],
+     "note": "",
+     "institution": "Janelia Research Campus",
+     "start_year": 2010,
+     "end_year": 2022,
+     "current": false
     }
    ],
    "career": {
@@ -12199,6 +12221,28 @@
      "start_year": null,
      "end_year": null,
      "current": null
+    },
+    {
+     "value": "University of Virginia",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://medicine.washu.edu/news/kipnis-named-bjc-investigator/",
+       "accessed": "2026-12-27",
+       "supports": "In November 2019, describes Kipnis as chair of neuroscience at the University of Virginia, with a Washington University appointment beginning July 1."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/30224810/",
+       "accessed": "2026-12-27",
+       "supports": "Lists Jonathan Kipnis, University of Virginia, with ORCID 0000-0002-3714-517X, as last author.",
+       "pmid": "30224810"
+      }
+     ],
+     "note": "",
+     "institution": "University of Virginia",
+     "start_year": null,
+     "end_year": 2020,
+     "current": false
     }
    ],
    "career": {
@@ -19720,6 +19764,55 @@
      "start_year": null,
      "end_year": null,
      "current": null
+    },
+    {
+     "value": "Tufts University",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://michaelhalassa.com/",
+       "accessed": "2026-12-27",
+       "supports": "Says he was professor of neuroscience at Tufts University before Virginia Tech, after MIT and NYU."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/39537928/",
+       "accessed": "2026-12-27",
+       "supports": "Lists Michael M Halassa, Tufts University, with ORCID 0000-0003-1386-0336, as last author.",
+       "pmid": "39537928"
+      }
+     ],
+     "note": "Exact dates are not asserted.",
+     "institution": "Tufts University",
+     "start_year": null,
+     "end_year": null,
+     "current": false
+    },
+    {
+     "value": "Virginia Tech",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://orcid.org/0000-0003-1386-0336",
+       "accessed": "2026-12-27",
+       "supports": "Lists employment as professor of neuroscience at Virginia Tech from 2026 to the present."
+      },
+      {
+       "url": "https://michaelhalassa.com/",
+       "accessed": "2026-12-27",
+       "supports": "Says he is professor at the Fralin Biomedical Research Institute at Virginia Tech."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/43148567/",
+       "accessed": "2026-12-27",
+       "supports": "Lists Michael M Halassa, Virginia Tech, as last author.",
+       "pmid": "43148567"
+      }
+     ],
+     "note": "",
+     "institution": "Virginia Tech",
+     "start_year": 2026,
+     "end_year": null,
+     "current": true
     }
    ],
    "career": {
@@ -25601,6 +25694,77 @@
      "start_year": null,
      "end_year": null,
      "current": null
+    },
+    {
+     "value": "University of Florida",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://news.med.miami.edu/rewiring-possibility-dr-kirill-martemyanov-shares-his-vision/",
+       "accessed": "2026-12-27",
+       "supports": "Says he was professor and chair of neuroscience at UF Scripps before the University of Miami."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/37490546/",
+       "accessed": "2026-12-27",
+       "supports": "Lists Kirill A Martemyanov, University of Florida, with ORCID 0000-0002-9925-7599, as last author.",
+       "pmid": "37490546"
+      }
+     ],
+     "note": "",
+     "institution": "University of Florida",
+     "start_year": null,
+     "end_year": 2025,
+     "current": false
+    },
+    {
+     "value": "UF Scripps Biomedical Research",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://wertheim.scripps.ufl.edu/2022/04/01/uf-scripps-florida-complete-integration-to-create-science-research-powerhouse/",
+       "accessed": "2026-12-27",
+       "supports": "Says the Florida campus of Scripps Research became part of the University of Florida on April 2, 2022."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/36996198/",
+       "accessed": "2026-12-27",
+       "supports": "Lists Kirill A Martemyanov, UF Scripps Biomedical Research, with ORCID 0000-0002-9925-7599, as last author.",
+       "pmid": "36996198"
+      }
+     ],
+     "note": "The University of Florida's Scripps institute in Jupiter, as written on papers that do not name the university.",
+     "institution": "UF Scripps Biomedical Research",
+     "start_year": null,
+     "end_year": null,
+     "current": false
+    },
+    {
+     "value": "University of Miami",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://orcid.org/0000-0002-9925-7599",
+       "accessed": "2026-12-27",
+       "supports": "Lists employment as professor and chair at the University of Miami from 2025 to the present."
+      },
+      {
+       "url": "https://news.med.miami.edu/rewiring-possibility-dr-kirill-martemyanov-shares-his-vision/",
+       "accessed": "2026-12-27",
+       "supports": "Names him chair of physiology and biophysics at the University of Miami Miller School of Medicine."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/42263130/",
+       "accessed": "2026-12-27",
+       "supports": "Lists Kirill A Martemyanov, University of Miami, with ORCID 0000-0002-9925-7599, as last author.",
+       "pmid": "42263130"
+      }
+     ],
+     "note": "",
+     "institution": "University of Miami",
+     "start_year": 2025,
+     "end_year": null,
+     "current": true
     }
    ],
    "career": {
@@ -25856,14 +26020,47 @@
    },
    "affiliations": [
     {
-     "value": "MIT",
-     "status": "unreviewed",
-     "sources": [],
+     "value": "Massachusetts Institute of Technology",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://web.mit.edu/people/manoli/manoli.html",
+       "accessed": "2026-12-27",
+       "supports": "Says he is a full professor at MIT."
+      },
+      {
+       "url": "https://orcid.org/0000-0001-7113-9630",
+       "accessed": "2026-12-27",
+       "supports": "Lists employment as professor at the Massachusetts Institute of Technology."
+      }
+     ],
      "note": "",
      "institution": "Massachusetts Institute of Technology",
      "start_year": null,
      "end_year": null,
-     "current": null
+     "current": true
+    },
+    {
+     "value": "Broad Institute",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://web.mit.edu/people/manoli/manoli.html",
+       "accessed": "2026-12-27",
+       "supports": "Says he is a member of the Broad Institute of MIT and Harvard."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/37264161/",
+       "accessed": "2026-12-27",
+       "supports": "Lists Manolis Kellis, Broad Institute, with ORCID 0000-0001-7113-9630, as last author.",
+       "pmid": "37264161"
+      }
+     ],
+     "note": "",
+     "institution": "Broad Institute",
+     "start_year": null,
+     "end_year": null,
+     "current": true
     }
    ],
    "career": {
@@ -34045,6 +34242,78 @@
      "start_year": null,
      "end_year": null,
      "current": null
+    },
+    {
+     "value": "Cleveland Clinic",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://orcid.org/0000-0001-7845-5302",
+       "accessed": "2026-12-27",
+       "supports": "Lists employment at the University of California, San Diego from 2017."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/29258295/",
+       "accessed": "2026-12-27",
+       "supports": "Lists Jeremy N Rich, Cleveland Clinic, as last author.",
+       "pmid": "29258295"
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/28729418/",
+       "accessed": "2026-12-27",
+       "supports": "Lists Jeremy N Rich, Cleveland Clinic, as last author.",
+       "pmid": "28729418"
+      }
+     ],
+     "note": "Both papers also list the University of California, San Diego, which links the two laboratories.",
+     "institution": "Cleveland Clinic",
+     "start_year": null,
+     "end_year": 2017,
+     "current": false
+    },
+    {
+     "value": "University of Pittsburgh",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://unclineberger.org/news/jeremy-rich-md-mhs-mba-appointed-deputy-director-of-research-and-chief-scientific-officer/",
+       "accessed": "2026-12-27",
+       "supports": "Says he was interim director and professor at UPMC Hillman Cancer Center in Pittsburgh before UNC Lineberger."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/37198486/",
+       "accessed": "2026-12-27",
+       "supports": "Lists Jeremy N Rich, University of Pittsburgh, with ORCID 0000-0001-7845-5302, as last author.",
+       "pmid": "37198486"
+      }
+     ],
+     "note": "Exact dates are not asserted.",
+     "institution": "University of Pittsburgh",
+     "start_year": null,
+     "end_year": null,
+     "current": false
+    },
+    {
+     "value": "University of North Carolina at Chapel Hill",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://www.med.unc.edu/neurosurgery/directory/jeremy-rich-md-mhs-mba/",
+       "accessed": "2026-12-27",
+       "supports": "Lists him as deputy director for research at UNC Lineberger and professor of neurology at UNC-Chapel Hill."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/43134846/",
+       "accessed": "2026-12-27",
+       "supports": "Lists Jeremy N Rich, University of North Carolina, with ORCID 0000-0001-7845-5302, as last author.",
+       "pmid": "43134846"
+      }
+     ],
+     "note": "",
+     "institution": "University of North Carolina at Chapel Hill",
+     "start_year": null,
+     "end_year": null,
+     "current": true
     }
    ],
    "career": {
@@ -35329,6 +35598,28 @@
      "start_year": null,
      "end_year": null,
      "current": null
+    },
+    {
+     "value": "Scripps Research",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://www.amacad.org/person/ulrich-mueller",
+       "accessed": "2026-12-27",
+       "supports": "Says he joined Johns Hopkins University in 2016 from the Scripps Research Institute."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/27269051/",
+       "accessed": "2026-12-27",
+       "supports": "Lists Ulrich M\u00fcller, Scripps Research, with ORCID 0000-0003-2736-6494, as last author.",
+       "pmid": "27269051"
+      }
+     ],
+     "note": "",
+     "institution": "Scripps Research",
+     "start_year": null,
+     "end_year": 2016,
+     "current": false
     }
    ],
    "career": {
@@ -42772,6 +43063,56 @@
      "start_year": null,
      "end_year": null,
      "current": null
+    },
+    {
+     "value": "Tsinghua University",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://orcid.org/0000-0003-4829-7416",
+       "accessed": "2026-12-27",
+       "supports": "Lists employment at Tsinghua University from 2022 to the present, after Princeton University from 2017 to 2022."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/28183995/",
+       "accessed": "2026-12-27",
+       "supports": "Lists Nieng Yan, Tsinghua University, with ORCID 0000-0003-4829-7416, as last author.",
+       "pmid": "28183995"
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/39382995/",
+       "accessed": "2026-12-27",
+       "supports": "Lists Nieng Yan, Tsinghua University, with ORCID 0000-0003-4829-7416, as last author.",
+       "pmid": "39382995"
+      }
+     ],
+     "note": "The current appointment began in 2022; papers from 2016 to 2019 show an earlier one, whose dates are not asserted.",
+     "institution": "Tsinghua University",
+     "start_year": null,
+     "end_year": null,
+     "current": true
+    },
+    {
+     "value": "Shenzhen Medical Academy of Research and Translation",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://orcid.org/0000-0003-4829-7416",
+       "accessed": "2026-12-27",
+       "supports": "Lists employment as founding president from 2022 to the present."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/39103479/",
+       "accessed": "2026-12-27",
+       "supports": "Lists Nieng Yan, Shenzhen Medical Academy of Research and Translation, with ORCID 0000-0003-4829-7416, as last author.",
+       "pmid": "39103479"
+      }
+     ],
+     "note": "",
+     "institution": "Shenzhen Medical Academy of Research and Translation",
+     "start_year": 2022,
+     "end_year": null,
+     "current": true
     }
    ],
    "career": {
@@ -42926,6 +43267,28 @@
      "start_year": null,
      "end_year": null,
      "current": null
+    },
+    {
+     "value": "University of Alabama at Birmingham",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://orcid.org/0000-0001-5451-2165",
+       "accessed": "2026-12-27",
+       "supports": "Lists employment as professor and chair of neurobiology at the University of Alabama at Birmingham from 2018 to the present."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/37428799/",
+       "accessed": "2026-12-27",
+       "supports": "Lists Craig M Powell, University of Alabama at Birmingham, with ORCID 0000-0001-5451-2165, as last author.",
+       "pmid": "37428799"
+      }
+     ],
+     "note": "",
+     "institution": "University of Alabama at Birmingham",
+     "start_year": 2018,
+     "end_year": null,
+     "current": true
     }
    ],
    "career": {
@@ -45728,6 +46091,28 @@
      "start_year": null,
      "end_year": null,
      "current": null
+    },
+    {
+     "value": "Shanghai Institute of Organic Chemistry",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://orcid.org/0000-0003-2405-6036",
+       "accessed": "2026-12-27",
+       "supports": "Lists employment at Shanghai Institute of Organic Chemistry from 2020 to the present, after Harvard Medical School from 1996 to 2020."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/37733743/",
+       "accessed": "2026-12-27",
+       "supports": "Lists Junying Yuan, Shanghai Institute of Organic Chemistry, with ORCID 0000-0003-2405-6036, as last author.",
+       "pmid": "37733743"
+      }
+     ],
+     "note": "",
+     "institution": "Shanghai Institute of Organic Chemistry",
+     "start_year": 2020,
+     "end_year": null,
+     "current": true
     }
    ],
    "career": {
@@ -89110,6 +89495,28 @@
      "start_year": null,
      "end_year": null,
      "current": null
+    },
+    {
+     "value": "Janelia Research Campus",
+     "status": "source-backed",
+     "sources": [
+      {
+       "url": "https://alleninstitute.org/person/karel-svoboda/",
+       "accessed": "2026-12-27",
+       "supports": "Says he was a senior group leader at HHMI's Janelia Research Campus before joining the Allen Institute."
+      },
+      {
+       "url": "https://pubmed.ncbi.nlm.nih.gov/33875892/",
+       "accessed": "2026-12-27",
+       "supports": "Lists Karel Svoboda, Janelia Research Campus, with ORCID 0000-0002-6670-7362, as last author.",
+       "pmid": "33875892"
+      }
+     ],
+     "note": "His ORCID record lists the Allen Institute from 2022; exact Janelia dates are not asserted.",
+     "institution": "Janelia Research Campus",
+     "start_year": null,
+     "end_year": null,
+     "current": false
     }
    ],
    "career": {
@@ -148239,6 +148646,816 @@
       "start_year": null,
       "end_year": null,
       "current": false
+     }
+    ]
+   }
+  },
+  {
+   "researcher_id": "pi_51f7b88fbb275e9bb81277bc4fcb5e67",
+   "reason": "Papers carrying the same ORCID as counted papers were not counted, because this institution was not recorded.",
+   "at": "2026-12-28T02:51:13+00:00",
+   "before": {
+    "affiliations": [
+     {
+      "value": "Princeton",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "Princeton University",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     },
+     {
+      "value": "UT Southwestern",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "University of Texas Southwestern Medical Center",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     }
+    ]
+   },
+   "after": {
+    "affiliations": [
+     {
+      "value": "Princeton",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "Princeton University",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     },
+     {
+      "value": "UT Southwestern",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "University of Texas Southwestern Medical Center",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     },
+     {
+      "value": "Tsinghua University",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://orcid.org/0000-0003-4829-7416",
+        "accessed": "2026-12-27",
+        "supports": "Lists employment at Tsinghua University from 2022 to the present, after Princeton University from 2017 to 2022."
+       },
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/28183995/",
+        "accessed": "2026-12-27",
+        "supports": "Lists Nieng Yan, Tsinghua University, with ORCID 0000-0003-4829-7416, as last author.",
+        "pmid": "28183995"
+       },
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/39382995/",
+        "accessed": "2026-12-27",
+        "supports": "Lists Nieng Yan, Tsinghua University, with ORCID 0000-0003-4829-7416, as last author.",
+        "pmid": "39382995"
+       }
+      ],
+      "note": "The current appointment began in 2022; papers from 2016 to 2019 show an earlier one, whose dates are not asserted.",
+      "institution": "Tsinghua University",
+      "start_year": null,
+      "end_year": null,
+      "current": true
+     },
+     {
+      "value": "Shenzhen Medical Academy of Research and Translation",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://orcid.org/0000-0003-4829-7416",
+        "accessed": "2026-12-27",
+        "supports": "Lists employment as founding president from 2022 to the present."
+       },
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/39103479/",
+        "accessed": "2026-12-27",
+        "supports": "Lists Nieng Yan, Shenzhen Medical Academy of Research and Translation, with ORCID 0000-0003-4829-7416, as last author.",
+        "pmid": "39103479"
+       }
+      ],
+      "note": "",
+      "institution": "Shenzhen Medical Academy of Research and Translation",
+      "start_year": 2022,
+      "end_year": null,
+      "current": true
+     }
+    ]
+   }
+  },
+  {
+   "researcher_id": "pi_6d0df39c8fdd5a489233260abe003393",
+   "reason": "Papers carrying the same ORCID as counted papers were not counted, because this institution was not recorded.",
+   "at": "2026-12-28T02:51:13+00:00",
+   "before": {
+    "affiliations": [
+     {
+      "value": "Harvard Medical School",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "Harvard Medical School",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     }
+    ]
+   },
+   "after": {
+    "affiliations": [
+     {
+      "value": "Harvard Medical School",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "Harvard Medical School",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     },
+     {
+      "value": "Shanghai Institute of Organic Chemistry",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://orcid.org/0000-0003-2405-6036",
+        "accessed": "2026-12-27",
+        "supports": "Lists employment at Shanghai Institute of Organic Chemistry from 2020 to the present, after Harvard Medical School from 1996 to 2020."
+       },
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/37733743/",
+        "accessed": "2026-12-27",
+        "supports": "Lists Junying Yuan, Shanghai Institute of Organic Chemistry, with ORCID 0000-0003-2405-6036, as last author.",
+        "pmid": "37733743"
+       }
+      ],
+      "note": "",
+      "institution": "Shanghai Institute of Organic Chemistry",
+      "start_year": 2020,
+      "end_year": null,
+      "current": true
+     }
+    ]
+   }
+  },
+  {
+   "researcher_id": "pi_bfa431c08d5558c786b0eb96212afe5d",
+   "reason": "Papers carrying the same ORCID as counted papers were not counted, because this institution was not recorded.",
+   "at": "2026-12-28T02:51:13+00:00",
+   "before": {
+    "affiliations": [
+     {
+      "value": "WashU St. Louis",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "Washington University in St. Louis",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     }
+    ]
+   },
+   "after": {
+    "affiliations": [
+     {
+      "value": "WashU St. Louis",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "Washington University in St. Louis",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     },
+     {
+      "value": "University of Virginia",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://medicine.washu.edu/news/kipnis-named-bjc-investigator/",
+        "accessed": "2026-12-27",
+        "supports": "In November 2019, describes Kipnis as chair of neuroscience at the University of Virginia, with a Washington University appointment beginning July 1."
+       },
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/30224810/",
+        "accessed": "2026-12-27",
+        "supports": "Lists Jonathan Kipnis, University of Virginia, with ORCID 0000-0002-3714-517X, as last author.",
+        "pmid": "30224810"
+       }
+      ],
+      "note": "",
+      "institution": "University of Virginia",
+      "start_year": null,
+      "end_year": 2020,
+      "current": false
+     }
+    ]
+   }
+  },
+  {
+   "researcher_id": "pi_0f72d774c1e25293829e6b295957a8b0",
+   "reason": "Papers carrying the same ORCID as counted papers were not counted, because this institution was not recorded. His 2025 move to the University of Miami is recorded too.",
+   "at": "2026-12-28T02:51:13+00:00",
+   "before": {
+    "affiliations": [
+     {
+      "value": "Scripps",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "Scripps Research",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     }
+    ]
+   },
+   "after": {
+    "affiliations": [
+     {
+      "value": "Scripps",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "Scripps Research",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     },
+     {
+      "value": "University of Florida",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://news.med.miami.edu/rewiring-possibility-dr-kirill-martemyanov-shares-his-vision/",
+        "accessed": "2026-12-27",
+        "supports": "Says he was professor and chair of neuroscience at UF Scripps before the University of Miami."
+       },
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/37490546/",
+        "accessed": "2026-12-27",
+        "supports": "Lists Kirill A Martemyanov, University of Florida, with ORCID 0000-0002-9925-7599, as last author.",
+        "pmid": "37490546"
+       }
+      ],
+      "note": "",
+      "institution": "University of Florida",
+      "start_year": null,
+      "end_year": 2025,
+      "current": false
+     },
+     {
+      "value": "UF Scripps Biomedical Research",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://wertheim.scripps.ufl.edu/2022/04/01/uf-scripps-florida-complete-integration-to-create-science-research-powerhouse/",
+        "accessed": "2026-12-27",
+        "supports": "Says the Florida campus of Scripps Research became part of the University of Florida on April 2, 2022."
+       },
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/36996198/",
+        "accessed": "2026-12-27",
+        "supports": "Lists Kirill A Martemyanov, UF Scripps Biomedical Research, with ORCID 0000-0002-9925-7599, as last author.",
+        "pmid": "36996198"
+       }
+      ],
+      "note": "The University of Florida's Scripps institute in Jupiter, as written on papers that do not name the university.",
+      "institution": "UF Scripps Biomedical Research",
+      "start_year": null,
+      "end_year": null,
+      "current": false
+     },
+     {
+      "value": "University of Miami",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://orcid.org/0000-0002-9925-7599",
+        "accessed": "2026-12-27",
+        "supports": "Lists employment as professor and chair at the University of Miami from 2025 to the present."
+       },
+       {
+        "url": "https://news.med.miami.edu/rewiring-possibility-dr-kirill-martemyanov-shares-his-vision/",
+        "accessed": "2026-12-27",
+        "supports": "Names him chair of physiology and biophysics at the University of Miami Miller School of Medicine."
+       },
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/42263130/",
+        "accessed": "2026-12-27",
+        "supports": "Lists Kirill A Martemyanov, University of Miami, with ORCID 0000-0002-9925-7599, as last author.",
+        "pmid": "42263130"
+       }
+      ],
+      "note": "",
+      "institution": "University of Miami",
+      "start_year": 2025,
+      "end_year": null,
+      "current": true
+     }
+    ]
+   }
+  },
+  {
+   "researcher_id": "pi_e94fd4d9c8295b33b40e5b5662956685",
+   "reason": "Papers carrying the same ORCID as counted papers were not counted, because this institution was not recorded.",
+   "at": "2026-12-28T02:51:13+00:00",
+   "before": {
+    "affiliations": [
+     {
+      "value": "Allen Institute",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "Allen Institute",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     }
+    ]
+   },
+   "after": {
+    "affiliations": [
+     {
+      "value": "Allen Institute",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "Allen Institute",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     },
+     {
+      "value": "Janelia Research Campus",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://alleninstitute.org/person/karel-svoboda/",
+        "accessed": "2026-12-27",
+        "supports": "Says he was a senior group leader at HHMI's Janelia Research Campus before joining the Allen Institute."
+       },
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/33875892/",
+        "accessed": "2026-12-27",
+        "supports": "Lists Karel Svoboda, Janelia Research Campus, with ORCID 0000-0002-6670-7362, as last author.",
+        "pmid": "33875892"
+       }
+      ],
+      "note": "His ORCID record lists the Allen Institute from 2022; exact Janelia dates are not asserted.",
+      "institution": "Janelia Research Campus",
+      "start_year": null,
+      "end_year": null,
+      "current": false
+     }
+    ]
+   }
+  },
+  {
+   "researcher_id": "pi_7d5c642791ed53e0b23ee0bf4b769c08",
+   "reason": "Papers carrying the same ORCID as counted papers were not counted, because this institution was not recorded. His earlier Cleveland Clinic laboratory and his move to UNC-Chapel Hill are recorded too.",
+   "at": "2026-12-28T02:51:13+00:00",
+   "before": {
+    "affiliations": [
+     {
+      "value": "UCSD",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "University of California, San Diego",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     }
+    ]
+   },
+   "after": {
+    "affiliations": [
+     {
+      "value": "UCSD",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "University of California, San Diego",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     },
+     {
+      "value": "Cleveland Clinic",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://orcid.org/0000-0001-7845-5302",
+        "accessed": "2026-12-27",
+        "supports": "Lists employment at the University of California, San Diego from 2017."
+       },
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/29258295/",
+        "accessed": "2026-12-27",
+        "supports": "Lists Jeremy N Rich, Cleveland Clinic, as last author.",
+        "pmid": "29258295"
+       },
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/28729418/",
+        "accessed": "2026-12-27",
+        "supports": "Lists Jeremy N Rich, Cleveland Clinic, as last author.",
+        "pmid": "28729418"
+       }
+      ],
+      "note": "Both papers also list the University of California, San Diego, which links the two laboratories.",
+      "institution": "Cleveland Clinic",
+      "start_year": null,
+      "end_year": 2017,
+      "current": false
+     },
+     {
+      "value": "University of Pittsburgh",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://unclineberger.org/news/jeremy-rich-md-mhs-mba-appointed-deputy-director-of-research-and-chief-scientific-officer/",
+        "accessed": "2026-12-27",
+        "supports": "Says he was interim director and professor at UPMC Hillman Cancer Center in Pittsburgh before UNC Lineberger."
+       },
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/37198486/",
+        "accessed": "2026-12-27",
+        "supports": "Lists Jeremy N Rich, University of Pittsburgh, with ORCID 0000-0001-7845-5302, as last author.",
+        "pmid": "37198486"
+       }
+      ],
+      "note": "Exact dates are not asserted.",
+      "institution": "University of Pittsburgh",
+      "start_year": null,
+      "end_year": null,
+      "current": false
+     },
+     {
+      "value": "University of North Carolina at Chapel Hill",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://www.med.unc.edu/neurosurgery/directory/jeremy-rich-md-mhs-mba/",
+        "accessed": "2026-12-27",
+        "supports": "Lists him as deputy director for research at UNC Lineberger and professor of neurology at UNC-Chapel Hill."
+       },
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/43134846/",
+        "accessed": "2026-12-27",
+        "supports": "Lists Jeremy N Rich, University of North Carolina, with ORCID 0000-0001-7845-5302, as last author.",
+        "pmid": "43134846"
+       }
+      ],
+      "note": "",
+      "institution": "University of North Carolina at Chapel Hill",
+      "start_year": null,
+      "end_year": null,
+      "current": true
+     }
+    ]
+   }
+  },
+  {
+   "researcher_id": "pi_53328eadc804559d89cae3a0342ad720",
+   "reason": "Papers carrying the same ORCID as counted papers were not counted, because this institution was not recorded.",
+   "at": "2026-12-28T02:51:13+00:00",
+   "before": {
+    "affiliations": [
+     {
+      "value": "Columbia University",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "Columbia University",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     }
+    ]
+   },
+   "after": {
+    "affiliations": [
+     {
+      "value": "Columbia University",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "Columbia University",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     },
+     {
+      "value": "Janelia Research Campus",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://www.hhmi.org/scientists/gwyneth-card",
+        "accessed": "2026-12-27",
+        "supports": "Says she was a group leader at HHMI's Janelia Research Campus from 2010 to 2022, and is now at Columbia University."
+       },
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/29943730/",
+        "accessed": "2026-12-27",
+        "supports": "Lists Gwyneth M Card, Janelia Research Campus, with ORCID 0000-0002-7679-3639, as last author.",
+        "pmid": "29943730"
+       }
+      ],
+      "note": "",
+      "institution": "Janelia Research Campus",
+      "start_year": 2010,
+      "end_year": 2022,
+      "current": false
+     }
+    ]
+   }
+  },
+  {
+   "researcher_id": "pi_80ffdc3377c55034997aeb16acc42dd1",
+   "reason": "Papers carrying the same ORCID as counted papers were not counted, because this institution was not recorded. His 2026 move to Virginia Tech is recorded too.",
+   "at": "2026-12-28T02:51:13+00:00",
+   "before": {
+    "affiliations": [
+     {
+      "value": "MIT",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "Massachusetts Institute of Technology",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     },
+     {
+      "value": "NYU",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "New York University",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     }
+    ]
+   },
+   "after": {
+    "affiliations": [
+     {
+      "value": "MIT",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "Massachusetts Institute of Technology",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     },
+     {
+      "value": "NYU",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "New York University",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     },
+     {
+      "value": "Tufts University",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://michaelhalassa.com/",
+        "accessed": "2026-12-27",
+        "supports": "Says he was professor of neuroscience at Tufts University before Virginia Tech, after MIT and NYU."
+       },
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/39537928/",
+        "accessed": "2026-12-27",
+        "supports": "Lists Michael M Halassa, Tufts University, with ORCID 0000-0003-1386-0336, as last author.",
+        "pmid": "39537928"
+       }
+      ],
+      "note": "Exact dates are not asserted.",
+      "institution": "Tufts University",
+      "start_year": null,
+      "end_year": null,
+      "current": false
+     },
+     {
+      "value": "Virginia Tech",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://orcid.org/0000-0003-1386-0336",
+        "accessed": "2026-12-27",
+        "supports": "Lists employment as professor of neuroscience at Virginia Tech from 2026 to the present."
+       },
+       {
+        "url": "https://michaelhalassa.com/",
+        "accessed": "2026-12-27",
+        "supports": "Says he is professor at the Fralin Biomedical Research Institute at Virginia Tech."
+       },
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/43148567/",
+        "accessed": "2026-12-27",
+        "supports": "Lists Michael M Halassa, Virginia Tech, as last author.",
+        "pmid": "43148567"
+       }
+      ],
+      "note": "",
+      "institution": "Virginia Tech",
+      "start_year": 2026,
+      "end_year": null,
+      "current": true
+     }
+    ]
+   }
+  },
+  {
+   "researcher_id": "pi_26715a868f1a558e96b1117ca2102f6d",
+   "reason": "Papers carrying the same ORCID as counted papers were not counted, because this institution was not recorded.",
+   "at": "2026-12-28T02:51:13+00:00",
+   "before": {
+    "affiliations": [
+     {
+      "value": "MIT",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "Massachusetts Institute of Technology",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     }
+    ]
+   },
+   "after": {
+    "affiliations": [
+     {
+      "value": "Massachusetts Institute of Technology",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://web.mit.edu/people/manoli/manoli.html",
+        "accessed": "2026-12-27",
+        "supports": "Says he is a full professor at MIT."
+       },
+       {
+        "url": "https://orcid.org/0000-0001-7113-9630",
+        "accessed": "2026-12-27",
+        "supports": "Lists employment as professor at the Massachusetts Institute of Technology."
+       }
+      ],
+      "note": "",
+      "institution": "Massachusetts Institute of Technology",
+      "start_year": null,
+      "end_year": null,
+      "current": true
+     },
+     {
+      "value": "Broad Institute",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://web.mit.edu/people/manoli/manoli.html",
+        "accessed": "2026-12-27",
+        "supports": "Says he is a member of the Broad Institute of MIT and Harvard."
+       },
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/37264161/",
+        "accessed": "2026-12-27",
+        "supports": "Lists Manolis Kellis, Broad Institute, with ORCID 0000-0001-7113-9630, as last author.",
+        "pmid": "37264161"
+       }
+      ],
+      "note": "",
+      "institution": "Broad Institute",
+      "start_year": null,
+      "end_year": null,
+      "current": true
+     }
+    ]
+   }
+  },
+  {
+   "researcher_id": "pi_e2da8484598c582f863807f422dccd85",
+   "reason": "Papers carrying the same ORCID as counted papers were not counted, because this institution was not recorded. Ulrich F. M\u00fcller (UC San Diego) and Ulrich A. M\u00fcller (Jena) are different people.",
+   "at": "2026-12-28T02:51:13+00:00",
+   "before": {
+    "affiliations": [
+     {
+      "value": "Johns Hopkins",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "Johns Hopkins",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     }
+    ]
+   },
+   "after": {
+    "affiliations": [
+     {
+      "value": "Johns Hopkins",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "Johns Hopkins",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     },
+     {
+      "value": "Scripps Research",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://www.amacad.org/person/ulrich-mueller",
+        "accessed": "2026-12-27",
+        "supports": "Says he joined Johns Hopkins University in 2016 from the Scripps Research Institute."
+       },
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/27269051/",
+        "accessed": "2026-12-27",
+        "supports": "Lists Ulrich M\u00fcller, Scripps Research, with ORCID 0000-0003-2736-6494, as last author.",
+        "pmid": "27269051"
+       }
+      ],
+      "note": "",
+      "institution": "Scripps Research",
+      "start_year": null,
+      "end_year": 2016,
+      "current": false
+     }
+    ]
+   }
+  },
+  {
+   "researcher_id": "pi_816662aafa7a5c4fbf674fb5be2d18ee",
+   "reason": "Papers carrying the same ORCID as counted papers were not counted, because this institution was not recorded.",
+   "at": "2026-12-28T02:51:13+00:00",
+   "before": {
+    "affiliations": [
+     {
+      "value": "UT Southwestern",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "University of Texas Southwestern Medical Center",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     }
+    ]
+   },
+   "after": {
+    "affiliations": [
+     {
+      "value": "UT Southwestern",
+      "status": "unreviewed",
+      "sources": [],
+      "note": "",
+      "institution": "University of Texas Southwestern Medical Center",
+      "start_year": null,
+      "end_year": null,
+      "current": null
+     },
+     {
+      "value": "University of Alabama at Birmingham",
+      "status": "source-backed",
+      "sources": [
+       {
+        "url": "https://orcid.org/0000-0001-5451-2165",
+        "accessed": "2026-12-27",
+        "supports": "Lists employment as professor and chair of neurobiology at the University of Alabama at Birmingham from 2018 to the present."
+       },
+       {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/37428799/",
+        "accessed": "2026-12-27",
+        "supports": "Lists Craig M Powell, University of Alabama at Birmingham, with ORCID 0000-0001-5451-2165, as last author.",
+        "pmid": "37428799"
+       }
+      ],
+      "note": "",
+      "institution": "University of Alabama at Birmingham",
+      "start_year": 2018,
+      "end_year": null,
+      "current": true
      }
     ]
    }
