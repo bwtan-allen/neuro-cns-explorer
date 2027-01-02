@@ -1,8 +1,8 @@
 # Neuroscience Publication Explorer
 
 **[Open the live app](https://neuro-cns-explorer-dnhpvlp4xxkq7zfvfnrmq4.streamlit.app/)**.
-Streamlit pauses it when nobody has visited for a while; if it says that it has gone to
-sleep, choose **Yes, get this app back up!** and wait about a minute.
+Streamlit pauses it when nobody has visited for a while. If it says that it has gone to
+sleep, choose **Yes, get this app back up!**, wait about a minute, and reload the page.
 
 An auditable researcher-discovery app built around **stable researcher IDs,
 source-bearing profiles, and paper-level PubMed evidence**. The roster combines HHMI
